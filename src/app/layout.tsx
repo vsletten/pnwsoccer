@@ -44,6 +44,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Starfire Hub
               </Link>
               <span>·</span>
+              <Link href="/programs" className="text-violet-300/90 hover:text-violet-200 font-semibold transition">
+                Elite Pathways
+              </Link>
+              <span>·</span>
               <Link href="/sponsors" className="text-emerald-400/90 hover:text-emerald-300 font-semibold transition">
                 Local Sponsors
               </Link>

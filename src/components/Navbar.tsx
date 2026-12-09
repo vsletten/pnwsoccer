@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Shield, Trophy, Heart, Activity, Compass, MessageSquarePlus, CalendarDays } from "lucide-react";
+import { Shield, Trophy, Heart, Activity, Compass, MessageSquarePlus, CalendarDays, Layers } from "lucide-react";
 import { FeedbackModal } from "./FeedbackModal";
 
 const WATCHLIST_KEY = "wa-soccer-watchlist-v1";
@@ -58,8 +58,9 @@ export function Navbar() {
     { href: "/", label: "Clubs", icon: Compass },
     { href: "/leagues", label: "Leagues", icon: Trophy },
     { href: "/tournaments", label: "Tournaments", icon: CalendarDays },
+    { href: "/programs", label: "Pathways", icon: Layers },
     { href: "/my-teams", label: "My Family", icon: Heart, badge: pinnedCount },
-    { href: "/status", label: "Data & Sync", icon: Activity },
+    { href: "/status", label: "Sync", xlLabel: "Data & Sync", icon: Activity },
   ];
 
   return (
@@ -97,7 +98,14 @@ export function Navbar() {
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline whitespace-nowrap">{item.label}</span>
+                {"xlLabel" in item && item.xlLabel ? (
+                  <>
+                    <span className="hidden md:inline xl:hidden whitespace-nowrap">{item.label}</span>
+                    <span className="hidden xl:inline whitespace-nowrap">{item.xlLabel}</span>
+                  </>
+                ) : (
+                  <span className="hidden md:inline whitespace-nowrap">{item.label}</span>
+                )}
                 {item.badge !== undefined && item.badge > 0 && (
                   <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 tabular-nums">
                     {item.badge}
