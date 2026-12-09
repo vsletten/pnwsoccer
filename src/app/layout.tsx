@@ -36,13 +36,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4 shrink-0">
+              <Link href="/tournaments" className="text-slate-300 hover:text-emerald-300 font-semibold transition">
+                Tournaments
+              </Link>
+              <span>·</span>
+              <Link href="/venues/starfire" className="text-amber-300/90 hover:text-amber-200 font-semibold transition">
+                Starfire Hub
+              </Link>
+              <span>·</span>
               <Link href="/sponsors" className="text-emerald-400/90 hover:text-emerald-300 font-semibold transition">
                 Local Sponsors
               </Link>
               <span>·</span>
               <span>Weather via Open-Meteo</span>
-              <span>·</span>
-              <span>Maps via Google Maps</span>
               <span>·</span>
               <span>2026–27 Season</span>
             </div>

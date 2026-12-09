@@ -316,6 +316,48 @@ function initSchema(db: DatabaseSyncType) {
       email_status TEXT NOT NULL DEFAULT 'pending'
     );
 
+    CREATE TABLE IF NOT EXISTS tournaments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      slug TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      host_name TEXT NOT NULL,
+      host_club_slug TEXT,
+      venue_name TEXT NOT NULL,
+      city TEXT NOT NULL,
+      region TEXT NOT NULL,
+      state TEXT NOT NULL DEFAULT 'WA',
+      is_starfire INTEGER NOT NULL DEFAULT 0,
+      start_date TEXT NOT NULL,
+      end_date TEXT NOT NULL,
+      date_confidence TEXT NOT NULL DEFAULT 'confirmed',
+      age_groups TEXT NOT NULL DEFAULT 'U9–U19',
+      genders TEXT NOT NULL DEFAULT 'Boys & Girls',
+      level TEXT NOT NULL DEFAULT 'Competitive / Select',
+      sanctioning TEXT NOT NULL DEFAULT 'WYS Sanctioned',
+      summary TEXT NOT NULL DEFAULT '',
+      website_url TEXT,
+      schedule_url TEXT,
+      last_verified_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS tournament_submissions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      tournament_name TEXT NOT NULL,
+      host_org TEXT NOT NULL,
+      start_date TEXT,
+      end_date TEXT,
+      venue_city TEXT,
+      website_url TEXT,
+      contact_email TEXT,
+      notes TEXT,
+      amx_task TEXT,
+      email_status TEXT NOT NULL DEFAULT 'pending'
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_tournaments_dates ON tournaments(start_date, end_date);
+    CREATE INDEX IF NOT EXISTS idx_tournaments_starfire ON tournaments(is_starfire, start_date);
+
     CREATE INDEX IF NOT EXISTS idx_teams_club ON teams(club_id);
     CREATE INDEX IF NOT EXISTS idx_teams_league ON teams(league_id);
     CREATE INDEX IF NOT EXISTS idx_teams_division ON teams(division_id);

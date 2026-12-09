@@ -123,3 +123,60 @@ export function buildIcsFeed(calName: string, matches: IcsMatch[]): string {
   lines.push("END:VCALENDAR");
   return lines.join("\r\n") + "\r\n";
 }
+
+export interface IcsTournament {
+  slug: string;
+  name: string;
+  host_name: string;
+  venue_name: string;
+  city: string;
+  state: string;
+  start_date: string;
+  end_date: string;
+  age_groups: string;
+  genders: string;
+  level: string;
+  summary: string;
+  website_url?: string | null;
+}
+
+export function buildTournamentIcs(t: IcsTournament): string {
+  const nowStamp = formatUtcTimestamp(new Date());
+  const startYmd = t.start_date.replace(/-/g, "").slice(0, 8);
+  // RFC 5545 all-day DTEND is exclusive (end_date + 1 day)
+  const endObj = new Date(`${t.end_date}T12:00:00Z`);
+  endObj.setUTCDate(endObj.getUTCDate() + 1);
+  const endYmd = endObj.toISOString().slice(0, 10).replace(/-/g, "");
+
+  const location = `${t.venue_name}, ${t.city}, ${t.state}`;
+  const descLines = [
+    `Host: ${t.host_name}`,
+    `Ages: ${t.age_groups} (${t.genders})`,
+    `Level: ${t.level}`,
+    t.summary || null,
+    t.website_url ? `Official Info: ${t.website_url}` : null,
+    "Source: pnwsoccer.ai/tournaments",
+  ].filter(Boolean);
+
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//PNW Soccer//pnwsoccer.ai Youth Soccer Tournaments//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    `X-WR-CALNAME:${escapeIcs(t.name)}`,
+    "X-WR-TIMEZONE:America/Los_Angeles",
+    "BEGIN:VEVENT",
+    `UID:pnwsoccer-tournament-${t.slug}@pnwsoccer.ai`,
+    `DTSTAMP:${nowStamp}`,
+    `DTSTART;VALUE=DATE:${startYmd}`,
+    `DTEND;VALUE=DATE:${endYmd}`,
+    `SUMMARY:${escapeIcs(t.name)}`,
+    `LOCATION:${escapeIcs(location)}`,
+    `DESCRIPTION:${escapeIcs(descLines.join("\n"))}`,
+    ...(t.website_url ? [`URL:${t.website_url}`] : []),
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  return lines.join("\r\n") + "\r\n";
+}

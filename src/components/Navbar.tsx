@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Shield, Trophy, Heart, Activity, Compass, MessageSquarePlus } from "lucide-react";
+import { Shield, Trophy, Heart, Activity, Compass, MessageSquarePlus, CalendarDays } from "lucide-react";
 import { FeedbackModal } from "./FeedbackModal";
 
 const WATCHLIST_KEY = "wa-soccer-watchlist-v1";
@@ -57,6 +57,7 @@ export function Navbar() {
   const links = [
     { href: "/", label: "Clubs", icon: Compass },
     { href: "/leagues", label: "Leagues", icon: Trophy },
+    { href: "/tournaments", label: "Tournaments", icon: CalendarDays },
     { href: "/my-teams", label: "My Family", icon: Heart, badge: pinnedCount },
     { href: "/status", label: "Data & Sync", icon: Activity },
   ];
@@ -89,7 +90,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`relative flex items-center gap-1.5 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                     : "text-slate-300 hover:text-white hover:bg-slate-800/60 border border-transparent"
@@ -108,7 +109,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setFeedbackOpen(true)}
-            className="ml-1 flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 hover:bg-cyan-500/25 hover:text-cyan-200 transition-colors cursor-pointer"
+            className="ml-1 flex items-center gap-1.5 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-semibold whitespace-nowrap shrink-0 bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 hover:bg-cyan-500/25 hover:text-cyan-200 transition-colors cursor-pointer"
             title="Submit Beta Feedback"
           >
             <MessageSquarePlus className="w-4 h-4 shrink-0" />
