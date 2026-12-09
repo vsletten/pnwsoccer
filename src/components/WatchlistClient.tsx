@@ -2,13 +2,45 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Calendar, Heart, MapPin, Trash2, Compass, Share2, Check, Sparkles, X } from "lucide-react";
+import {
+  Calendar,
+  Heart,
+  MapPin,
+  Trash2,
+  Compass,
+  Share2,
+  Check,
+  Sparkles,
+  X,
+  Cloud,
+  LogOut,
+  ShieldCheck,
+} from "lucide-react";
 import type { EnrichedMatch } from "@/lib/queries";
 import type { TeamWithClub } from "@/lib/standings";
 import { googleMapsUrl } from "@/lib/venues";
 import { ClubBadge } from "./ClubBadge";
 import { LeaguePill } from "./LeaguePill";
-import { getStoredWatchlist, mergeStoredWatchlist, setStoredWatchlist, toggleWatchlistTeam } from "./Navbar";
+import {
+  getStoredWatchlist,
+  mergeStoredWatchlist,
+  setCloudSyncActive,
+  setStoredWatchlist,
+  toggleWatchlistTeam,
+} from "./Navbar";
+
+interface SessionUser {
+  id: number;
+  provider: "google" | "microsoft";
+  email: string | null;
+  displayName: string;
+}
+
+interface SessionPayload {
+  user: SessionUser | null;
+  providers: { google: boolean; microsoft: boolean };
+  teamIds: number[];
+}
 
 function formatDate(isoDate?: string | null): string {
   if (!isoDate) return "TBD";
@@ -22,6 +54,35 @@ function formatDate(isoDate?: string | null): string {
   }).format(d);
 }
 
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "PF";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function GoogleIcon() {
+  return (
+    <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#EA4335"
+        d="M12 10.2v3.9h5.4c-.2 1.3-1.5 3.9-5.4 3.9-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.8 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.5 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12S6.8 21.5 12 21.5c6.9 0 9.1-4.8 9.1-7.3 0-.5-.1-.9-.1-1.3H12z"
+      />
+    </svg>
+  );
+}
+
+function MicrosoftIcon() {
+  return (
+    <svg className="w-4 h-4 shrink-0" viewBox="0 0 21 21" aria-hidden="true">
+      <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+      <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+      <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+      <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
+    </svg>
+  );
+}
+
 export function WatchlistClient() {
   const [teamIds, setTeamIds] = useState<number[]>([]);
   const [teams, setTeams] = useState<TeamWithClub[]>([]);
@@ -29,11 +90,30 @@ export function WatchlistClient() {
   const [loading, setLoading] = useState(true);
   const [copiedLink, setCopiedLink] = useState(false);
   const [syncBanner, setSyncBanner] = useState<string | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [pendingImportIds, setPendingImportIds] = useState<number[] | null>(null);
+  const [session, setSession] = useState<SessionPayload | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
-    // Check for ?teams=12,45,88 cross-device Family Sync Link on mount
     const params = new URLSearchParams(window.location.search);
+
+    if (params.get("signed_in") === "1") {
+      setSyncBanner("Signed in! Your pinned family teams now sync automatically across all your devices.");
+      window.history.replaceState({}, "", "/my-teams");
+    } else if (params.get("auth_error")) {
+      const code = params.get("auth_error");
+      const msg =
+        code === "cancelled"
+          ? "Sign-in was cancelled."
+          : code === "provider_not_configured"
+            ? "That sign-in provider isn't configured yet."
+            : "Sign-in could not be completed. Please try again.";
+      setAuthError(msg);
+      window.history.replaceState({}, "", "/my-teams");
+    }
+
+    // Check for ?teams=12,45,88 cross-device Family Sync Link on mount
     const sharedParam = params.get("teams");
     if (sharedParam) {
       const parsed = [
@@ -47,8 +127,7 @@ export function WatchlistClient() {
 
       if (parsed.length > 0) {
         const existing = getStoredWatchlist();
-        const sameSet =
-          existing.length === parsed.length && parsed.every((id) => existing.includes(id));
+        const sameSet = existing.length === parsed.length && parsed.every((id) => existing.includes(id));
 
         if (existing.length === 0) {
           setStoredWatchlist(parsed);
@@ -64,6 +143,32 @@ export function WatchlistClient() {
         }
       }
     }
+
+    // Load optional cloud auth session
+    fetch("/api/auth/session")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: SessionPayload | null) => {
+        if (!data) return;
+        setSession(data);
+        if (data.user) {
+          setCloudSyncActive(true);
+          const localIds = getStoredWatchlist();
+          const cloudIds = data.teamIds || [];
+          const localHasNew = localIds.some((id) => !cloudIds.includes(id));
+          if (localHasNew) {
+            const merged = [...new Set([...cloudIds, ...localIds])];
+            setStoredWatchlist(merged, { skipCloudPush: true });
+            fetch("/api/user/watchlist", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ teamIds: localIds }),
+            }).catch(() => {});
+          } else if (cloudIds.length > 0 && cloudIds.join(",") !== localIds.join(",")) {
+            setStoredWatchlist(cloudIds, { skipCloudPush: true });
+          }
+        }
+      })
+      .catch(() => {});
 
     const sync = () => {
       const ids = getStoredWatchlist();
@@ -123,37 +228,155 @@ export function WatchlistClient() {
     window.history.replaceState({}, "", "/my-teams");
   }
 
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setCloudSyncActive(false);
+      setSession((prev) => (prev ? { ...prev, user: null, teamIds: [] } : null));
+      setSyncBanner("Signed out. Your pinned teams remain saved locally in this browser.");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  const hasAnyOAuth = Boolean(session?.providers.google || session?.providers.microsoft);
+
+  const cloudSyncCard = (
+    <section className="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-slate-700/70">
+      {session?.user ? (
+        <>
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center font-display font-extrabold text-slate-950 text-base shrink-0">
+              {initialsOf(session.user.displayName)}
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-sm text-white truncate">{session.user.displayName}</span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                  <Cloud className="w-3 h-3" /> Cloud Sync Active
+                </span>
+              </div>
+              <div className="text-xs text-slate-400 truncate mt-0.5">
+                {session.user.email ? `${session.user.email} · ` : ""}
+                Signed in with {session.user.provider === "google" ? "Google" : "Microsoft"} — teams sync across phones
+                &amp; browsers automatically.
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 text-xs font-semibold transition cursor-pointer shrink-0"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            {signingOut ? "Signing out..." : "Sign Out"}
+          </button>
+        </>
+      ) : (
+        <>
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0 mt-0.5">
+              <Cloud className="w-4 h-4 text-cyan-300" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-sm text-white">Sync Across Phones &amp; Browsers (Optional)</span>
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
+                  <ShieldCheck className="w-3 h-3" /> No passwords · No tracking
+                </span>
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                {hasAnyOAuth
+                  ? "Sign in with Google or Microsoft to automatically back up and sync your pinned family teams across every device."
+                  : "Instant Family Sync Links work right now with zero login — Google & Microsoft one-tap cloud sync will appear here once OAuth keys are enabled."}
+              </p>
+            </div>
+          </div>
+          {hasAnyOAuth && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {session?.providers.google && (
+                <a
+                  href="/api/auth/google?next=/my-teams"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs hover:bg-slate-100 transition shadow"
+                >
+                  <GoogleIcon /> Continue with Google
+                </a>
+              )}
+              {session?.providers.microsoft && (
+                <a
+                  href="/api/auth/microsoft?next=/my-teams"
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold text-xs hover:border-slate-500 hover:bg-slate-800 transition"
+                >
+                  <MicrosoftIcon /> Continue with Microsoft
+                </a>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+
   if (loading) {
     return (
-      <div className="glass-panel rounded-2xl p-10 text-center text-slate-400">
-        Loading your pinned family teams...
+      <div className="space-y-4">
+        {cloudSyncCard}
+        <div className="glass-panel rounded-2xl p-10 text-center text-slate-400">
+          Loading your pinned family teams...
+        </div>
       </div>
     );
   }
 
   if (teamIds.length === 0 || teams.length === 0) {
     return (
-      <div className="glass-panel rounded-2xl p-10 text-center max-w-2xl mx-auto">
-        <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
-          <Heart className="w-7 h-7 text-emerald-400" />
+      <div className="space-y-6">
+        {syncBanner && (
+          <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-4 py-3 flex items-center justify-between gap-3 text-sm text-emerald-200">
+            <span className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+              {syncBanner}
+            </span>
+            <button type="button" onClick={() => setSyncBanner(null)} className="text-emerald-300/70 hover:text-white cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+        {authError && (
+          <div className="rounded-xl bg-rose-500/15 border border-rose-500/35 px-4 py-3 flex items-center justify-between gap-3 text-sm text-rose-200">
+            <span>{authError}</span>
+            <button type="button" onClick={() => setAuthError(null)} className="text-rose-300/70 hover:text-white cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+        {cloudSyncCard}
+        <div className="glass-panel rounded-2xl p-10 text-center max-w-2xl mx-auto">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
+            <Heart className="w-7 h-7 text-emerald-400" />
+          </div>
+          <h2 className="font-display italic font-extrabold text-3xl text-white">
+            BUILD YOUR FAMILY MATCHDAY HUB
+          </h2>
+          <p className="text-sm text-slate-300 mt-2 max-w-md mx-auto">
+            Got two or three kids playing across MLS NEXT, ECNL, and RCL? Tap{" "}
+            <strong className="text-emerald-300">Pin to My Family</strong> on any team page to combine every schedule
+            into one weekend itinerary and a single auto-updating <code className="text-cyan-300">.ics</code> calendar
+            feed.
+          </p>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 mt-6 px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 transition"
+          >
+            <Compass className="w-4 h-4" /> Find Your Clubs
+          </Link>
+          <p className="text-xs text-slate-500 mt-4">
+            Already pinned teams on another phone or computer? Open your shared Family Sync Link here to load them in
+            one tap.
+          </p>
         </div>
-        <h2 className="font-display italic font-extrabold text-3xl text-white">
-          BUILD YOUR FAMILY MATCHDAY HUB
-        </h2>
-        <p className="text-sm text-slate-300 mt-2 max-w-md mx-auto">
-          Got two or three kids playing across MLS NEXT, ECNL, and RCL? Tap{" "}
-          <strong className="text-emerald-300">Pin to My Family</strong> on any team page to combine every schedule into
-          one weekend itinerary and a single auto-updating <code className="text-cyan-300">.ics</code> calendar feed.
-        </p>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 mt-6 px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm hover:bg-emerald-400 transition"
-        >
-          <Compass className="w-4 h-4" /> Find Your Clubs
-        </Link>
-        <p className="text-xs text-slate-500 mt-4">
-          Already pinned teams on another phone or computer? Open your shared Family Sync Link here to load them in one tap.
-        </p>
       </div>
     );
   }
@@ -165,7 +388,7 @@ export function WatchlistClient() {
 
   return (
     <div className="space-y-6">
-      {/* Cross-device sync confirmation / conflict banner */}
+      {/* Cross-device sync confirmation / error / conflict banners */}
       {syncBanner && (
         <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-4 py-3 flex items-center justify-between gap-3 text-sm text-emerald-200">
           <span className="flex items-center gap-2">
@@ -177,6 +400,20 @@ export function WatchlistClient() {
             onClick={() => setSyncBanner(null)}
             className="text-emerald-300/70 hover:text-white cursor-pointer"
             aria-label="Dismiss notice"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {authError && (
+        <div className="rounded-xl bg-rose-500/15 border border-rose-500/35 px-4 py-3 flex items-center justify-between gap-3 text-sm text-rose-200">
+          <span>{authError}</span>
+          <button
+            type="button"
+            onClick={() => setAuthError(null)}
+            className="text-rose-300/70 hover:text-white cursor-pointer"
+            aria-label="Dismiss error"
           >
             <X className="w-4 h-4" />
           </button>
@@ -215,6 +452,9 @@ export function WatchlistClient() {
           </div>
         </div>
       )}
+
+      {/* Optional Google / Microsoft Cloud Sync Bar */}
+      {cloudSyncCard}
 
       {/* Header + Combined ICS & Sync Link CTAs */}
       <div className="glass-panel rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-emerald-500/30">

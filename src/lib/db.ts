@@ -358,6 +358,34 @@ function initSchema(db: DatabaseSyncType) {
     CREATE INDEX IF NOT EXISTS idx_tournaments_dates ON tournaments(start_date, end_date);
     CREATE INDEX IF NOT EXISTS idx_tournaments_starfire ON tournaments(is_starfire, start_date);
 
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      provider TEXT NOT NULL,
+      provider_sub TEXT NOT NULL,
+      email TEXT,
+      display_name TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      last_login_at TEXT NOT NULL,
+      UNIQUE(provider, provider_sub)
+    );
+
+    CREATE TABLE IF NOT EXISTS user_sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS user_watchlist (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (user_id, team_id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_user_sessions_user ON user_sessions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_user_watchlist_user ON user_watchlist(user_id);
+
     CREATE INDEX IF NOT EXISTS idx_teams_club ON teams(club_id);
     CREATE INDEX IF NOT EXISTS idx_teams_league ON teams(league_id);
     CREATE INDEX IF NOT EXISTS idx_teams_division ON teams(division_id);

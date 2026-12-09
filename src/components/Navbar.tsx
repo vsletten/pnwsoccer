@@ -7,6 +7,11 @@ import { Shield, Trophy, Heart, Activity, Compass, MessageSquarePlus, CalendarDa
 import { FeedbackModal } from "./FeedbackModal";
 
 const WATCHLIST_KEY = "wa-soccer-watchlist-v1";
+let cloudSyncActive = false;
+
+export function setCloudSyncActive(active: boolean) {
+  cloudSyncActive = active;
+}
 
 export function getStoredWatchlist(): number[] {
   if (typeof window === "undefined") return [];
@@ -20,10 +25,18 @@ export function getStoredWatchlist(): number[] {
   }
 }
 
-export function setStoredWatchlist(ids: number[]): number[] {
+export function setStoredWatchlist(ids: number[], opts: { skipCloudPush?: boolean } = {}): number[] {
   const clean = [...new Set(ids.filter((n) => Number.isInteger(n) && n > 0))];
   window.localStorage.setItem(WATCHLIST_KEY, JSON.stringify(clean));
   window.dispatchEvent(new CustomEvent("wa-watchlist-updated", { detail: clean }));
+  if (cloudSyncActive && !opts.skipCloudPush) {
+    fetch("/api/user/watchlist", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ teamIds: clean }),
+      keepalive: true,
+    }).catch(() => {});
+  }
   return clean;
 }
 
@@ -48,6 +61,34 @@ export function Navbar() {
     const handler = () => setPinnedCount(getStoredWatchlist().length);
     window.addEventListener("wa-watchlist-updated", handler);
     window.addEventListener("storage", handler);
+
+    // Hydrate cross-device cloud watchlist if user is signed in
+    fetch("/api/auth/session")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data?.user) {
+          setCloudSyncActive(false);
+          return;
+        }
+        setCloudSyncActive(true);
+        const cloudIds: number[] = Array.isArray(data.teamIds) ? data.teamIds : [];
+        const localIds = getStoredWatchlist();
+        const localHasNew = localIds.some((id) => !cloudIds.includes(id));
+
+        if (localHasNew) {
+          const merged = [...new Set([...cloudIds, ...localIds])];
+          setStoredWatchlist(merged, { skipCloudPush: true });
+          fetch("/api/user/watchlist", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ teamIds: localIds }),
+          }).catch(() => {});
+        } else if (cloudIds.length > 0 && cloudIds.join(",") !== localIds.join(",")) {
+          setStoredWatchlist(cloudIds, { skipCloudPush: true });
+        }
+      })
+      .catch(() => {});
+
     return () => {
       window.removeEventListener("wa-watchlist-updated", handler);
       window.removeEventListener("storage", handler);
