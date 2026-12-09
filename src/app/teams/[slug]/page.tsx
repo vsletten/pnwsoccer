@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { getTeamDetail } from "@/lib/queries";
 import { ClubBadge } from "@/components/ClubBadge";
 import { FormPills, LeaguePill } from "@/components/LeaguePill";
+import { SponsorSlot } from "@/components/SponsorSlot";
 import { TeamTrackerClient } from "@/components/TeamTrackerClient";
 
 export const dynamic = "force-dynamic";
@@ -131,6 +132,9 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
           </div>
         </div>
       </section>
+
+      {/* Regional Matchday Partner Strip (invisible until active sponsor exists) */}
+      <SponsorSlot slot="match_strip" region={team.club_region} />
 
       {/* Interactive Tracker */}
       <TeamTrackerClient

@@ -12,6 +12,7 @@
     "sync:ecnl": "tsx src/scripts/sync.ts ecnl",
     "sync:rcl": "tsx src/scripts/sync.ts rcl",
     "sync:wpl": "tsx src/scripts/sync.ts wpl",
+    "sponsors": "tsx src/scripts/sponsors.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

@@ -5,6 +5,7 @@ import { getClubDetail } from "@/lib/queries";
 import { ClubBadge } from "@/components/ClubBadge";
 import { LeaguePill } from "@/components/LeaguePill";
 import { ClubHubClient } from "@/components/ClubHubClient";
+import { SponsorSlot } from "@/components/SponsorSlot";
 import { googleMapsUrl } from "@/lib/venues";
 
 export const dynamic = "force-dynamic";
@@ -100,6 +101,9 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
           </div>
         </div>
       </section>
+
+      {/* Regional Community Partner Slot (invisible until active sponsor exists) */}
+      <SponsorSlot slot="club_banner" region={club.region} />
 
       {/* Filterable Teams Grid */}
       <ClubHubClient teams={teams} />

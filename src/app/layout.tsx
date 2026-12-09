@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
+import { AnalyticsBeacon } from "@/components/AnalyticsBeacon";
 
 export const metadata: Metadata = {
   title: "PNW Soccer — Pacific Northwest Youth Soccer Hub",
@@ -21,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="font-sans antialiased text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-100">
+        <AnalyticsBeacon />
         <Navbar />
         <main className="min-h-[calc(100vh-140px)]">{children}</main>
         <footer className="border-t border-slate-800/80 bg-[#050a13]/90 mt-16">
@@ -32,7 +35,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Displays club, team, match, and venue data only — no player rosters or personal data.
               </p>
             </div>
-            <div className="flex items-center gap-4 shrink-0">
+            <div className="flex flex-wrap items-center gap-4 shrink-0">
+              <Link href="/sponsors" className="text-emerald-400/90 hover:text-emerald-300 font-semibold transition">
+                Local Sponsors
+              </Link>
+              <span>·</span>
               <span>Weather via Open-Meteo</span>
               <span>·</span>
               <span>Maps via Google Maps</span>

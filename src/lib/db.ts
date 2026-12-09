@@ -262,6 +262,60 @@ function initSchema(db: DatabaseSyncType) {
       email_status TEXT NOT NULL DEFAULT 'pending'
     );
 
+    CREATE TABLE IF NOT EXISTS page_views_daily (
+      day TEXT NOT NULL,
+      path_group TEXT NOT NULL,
+      region TEXT NOT NULL DEFAULT '',
+      club_slug TEXT NOT NULL DEFAULT '',
+      views INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (day, path_group, region, club_slug)
+    );
+
+    CREATE TABLE IF NOT EXISTS daily_visitors (
+      day TEXT NOT NULL,
+      visitor_hash TEXT NOT NULL,
+      PRIMARY KEY (day, visitor_hash)
+    );
+
+    CREATE TABLE IF NOT EXISTS sponsors (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      slug TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      tagline TEXT NOT NULL,
+      cta_label TEXT NOT NULL DEFAULT 'Learn More',
+      logo_url TEXT,
+      target_url TEXT NOT NULL,
+      regions TEXT NOT NULL DEFAULT '*',
+      slot TEXT NOT NULL DEFAULT 'club_banner',
+      accent_color TEXT NOT NULL DEFAULT '#10b981',
+      active INTEGER NOT NULL DEFAULT 1,
+      starts_at TEXT,
+      ends_at TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS sponsor_events_daily (
+      day TEXT NOT NULL,
+      sponsor_id INTEGER NOT NULL REFERENCES sponsors(id) ON DELETE CASCADE,
+      impressions INTEGER NOT NULL DEFAULT 0,
+      clicks INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (day, sponsor_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS sponsor_inquiries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      business_name TEXT NOT NULL,
+      contact_name TEXT NOT NULL,
+      contact_email TEXT NOT NULL,
+      contact_phone TEXT,
+      region TEXT NOT NULL DEFAULT 'All PNW',
+      tier TEXT NOT NULL DEFAULT 'Regional Hub Presenter',
+      notes TEXT,
+      amx_task TEXT,
+      email_status TEXT NOT NULL DEFAULT 'pending'
+    );
+
     CREATE INDEX IF NOT EXISTS idx_teams_club ON teams(club_id);
     CREATE INDEX IF NOT EXISTS idx_teams_league ON teams(league_id);
     CREATE INDEX IF NOT EXISTS idx_teams_division ON teams(division_id);
