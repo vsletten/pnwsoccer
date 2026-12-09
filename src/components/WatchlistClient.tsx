@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Calendar, Heart, MapPin, Trash2, Compass } from "lucide-react";
+import { Calendar, Heart, MapPin, Trash2, Compass, Share2, Check, Sparkles, X } from "lucide-react";
 import type { EnrichedMatch } from "@/lib/queries";
 import type { TeamWithClub } from "@/lib/standings";
 import { googleMapsUrl } from "@/lib/venues";
 import { ClubBadge } from "./ClubBadge";
 import { LeaguePill } from "./LeaguePill";
-import { getStoredWatchlist, toggleWatchlistTeam } from "./Navbar";
+import { getStoredWatchlist, mergeStoredWatchlist, setStoredWatchlist, toggleWatchlistTeam } from "./Navbar";
 
 function formatDate(isoDate?: string | null): string {
   if (!isoDate) return "TBD";
@@ -27,8 +27,44 @@ export function WatchlistClient() {
   const [teams, setTeams] = useState<TeamWithClub[]>([]);
   const [matches, setMatches] = useState<EnrichedMatch[]>([]);
   const [loading, setLoading] = useState(true);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [syncBanner, setSyncBanner] = useState<string | null>(null);
+  const [pendingImportIds, setPendingImportIds] = useState<number[] | null>(null);
 
   useEffect(() => {
+    // Check for ?teams=12,45,88 cross-device Family Sync Link on mount
+    const params = new URLSearchParams(window.location.search);
+    const sharedParam = params.get("teams");
+    if (sharedParam) {
+      const parsed = [
+        ...new Set(
+          sharedParam
+            .split(",")
+            .map((s) => parseInt(s.trim(), 10))
+            .filter((n) => Number.isInteger(n) && n > 0)
+        ),
+      ].slice(0, 30);
+
+      if (parsed.length > 0) {
+        const existing = getStoredWatchlist();
+        const sameSet =
+          existing.length === parsed.length && parsed.every((id) => existing.includes(id));
+
+        if (existing.length === 0) {
+          setStoredWatchlist(parsed);
+          setSyncBanner(
+            `Loaded ${parsed.length} ${parsed.length === 1 ? "team" : "teams"} from your shared Family Sync Link and saved to this device.`
+          );
+          window.history.replaceState({}, "", "/my-teams");
+        } else if (sameSet) {
+          setSyncBanner("Your device is already synced with these family teams.");
+          window.history.replaceState({}, "", "/my-teams");
+        } else {
+          setPendingImportIds(parsed);
+        }
+      }
+    }
+
     const sync = () => {
       const ids = getStoredWatchlist();
       setTeamIds(ids);
@@ -53,6 +89,39 @@ export function WatchlistClient() {
     window.addEventListener("wa-watchlist-updated", sync);
     return () => window.removeEventListener("wa-watchlist-updated", sync);
   }, []);
+
+  async function handleCopySyncLink() {
+    if (teamIds.length === 0) return;
+    const url = `${window.location.origin}/my-teams?teams=${teamIds.join(",")}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      window.prompt("Copy your Family Sync Link:", url);
+    }
+  }
+
+  function handleMergeImport() {
+    if (!pendingImportIds) return;
+    const merged = mergeStoredWatchlist(pendingImportIds);
+    setPendingImportIds(null);
+    setSyncBanner(`Merged shared link — My Family now tracks ${merged.length} teams on this device.`);
+    window.history.replaceState({}, "", "/my-teams");
+  }
+
+  function handleReplaceImport() {
+    if (!pendingImportIds) return;
+    const replaced = setStoredWatchlist(pendingImportIds);
+    setPendingImportIds(null);
+    setSyncBanner(`Replaced local list with ${replaced.length} teams from the shared Family Sync Link.`);
+    window.history.replaceState({}, "", "/my-teams");
+  }
+
+  function handleDismissImport() {
+    setPendingImportIds(null);
+    window.history.replaceState({}, "", "/my-teams");
+  }
 
   if (loading) {
     return (
@@ -82,6 +151,9 @@ export function WatchlistClient() {
         >
           <Compass className="w-4 h-4" /> Find Your Clubs
         </Link>
+        <p className="text-xs text-slate-500 mt-4">
+          Already pinned teams on another phone or computer? Open your shared Family Sync Link here to load them in one tap.
+        </p>
       </div>
     );
   }
@@ -93,24 +165,90 @@ export function WatchlistClient() {
 
   return (
     <div className="space-y-6">
-      {/* Header + Combined ICS CTA */}
-      <div className="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-emerald-500/30">
+      {/* Cross-device sync confirmation / conflict banner */}
+      {syncBanner && (
+        <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/35 px-4 py-3 flex items-center justify-between gap-3 text-sm text-emerald-200">
+          <span className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" />
+            {syncBanner}
+          </span>
+          <button
+            type="button"
+            onClick={() => setSyncBanner(null)}
+            className="text-emerald-300/70 hover:text-white cursor-pointer"
+            aria-label="Dismiss notice"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {pendingImportIds && (
+        <div className="glass-panel rounded-2xl p-4 border-cyan-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-sm text-slate-200">
+            <strong className="text-cyan-300">Shared Family Sync Link detected</strong> ({pendingImportIds.length}{" "}
+            {pendingImportIds.length === 1 ? "team" : "teams"}). You already have {teamIds.length} pinned on this
+            device — how would you like to sync?
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleMergeImport}
+              className="px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400 transition cursor-pointer"
+            >
+              Merge Teams
+            </button>
+            <button
+              type="button"
+              onClick={handleReplaceImport}
+              className="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold hover:bg-slate-700 transition cursor-pointer"
+            >
+              Replace List
+            </button>
+            <button
+              type="button"
+              onClick={handleDismissImport}
+              className="px-2.5 py-2 rounded-xl text-xs text-slate-400 hover:text-white cursor-pointer"
+            >
+              Keep Mine
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Header + Combined ICS & Sync Link CTAs */}
+      <div className="glass-panel rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-emerald-500/30">
         <div>
           <h2 className="font-display italic font-extrabold text-2xl sm:text-3xl text-white">
             MY FAMILY SCHEDULE ({teams.length} {teams.length === 1 ? "TEAM" : "TEAMS"})
           </h2>
           <p className="text-sm text-slate-400">
-            Combined chronological schedule across every pinned league — one tap to sync to Apple or Google Calendar.
+            Combined chronological schedule across every pinned league — sync to another phone or Apple/Google Calendar.
           </p>
         </div>
-        <a
-          href={icsHref}
-          download="wa-soccer-family.ics"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm hover:bg-cyan-400 transition shadow-lg shadow-cyan-500/20 shrink-0"
-        >
-          <Calendar className="w-4 h-4" />
-          Download Combined Calendar (.ics)
-        </a>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleCopySyncLink}
+            className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm border transition cursor-pointer ${
+              copiedLink
+                ? "bg-emerald-500/20 border-emerald-400/50 text-emerald-300"
+                : "bg-slate-900/90 border-slate-700 text-slate-200 hover:border-emerald-400/50 hover:text-emerald-300"
+            }`}
+            title="Copy a link to open these exact pinned teams on another phone or browser"
+          >
+            {copiedLink ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
+            {copiedLink ? "Sync Link Copied!" : "Copy Family Sync Link"}
+          </button>
+          <a
+            href={icsHref}
+            download="wa-soccer-family.ics"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm hover:bg-cyan-400 transition shadow-lg shadow-cyan-500/20"
+          >
+            <Calendar className="w-4 h-4" />
+            Download Calendar (.ics)
+          </a>
+        </div>
       </div>
 
       {/* Pinned Teams Strip */}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Search, MapPin, ChevronRight, X, Globe, Sparkles } from "lucide-react";
+import { Search, MapPin, ChevronRight, X, Globe, Sparkles, ExternalLink } from "lucide-react";
 import type { ClubDirectoryItem } from "@/lib/queries";
 import { ClubBadge } from "./ClubBadge";
 import { LeaguePill } from "./LeaguePill";
@@ -225,12 +225,25 @@ export function ClubPicker({ clubs }: ClubPickerProps) {
                     {st.age_group} · {st.league_short_name}
                   </Link>
                 ))}
-                <Link
-                  href={`/clubs/${club.slug}`}
-                  className="ml-auto text-[11px] font-semibold text-emerald-400 hover:text-emerald-300"
-                >
-                  Club Hub →
-                </Link>
+                <div className="ml-auto flex items-center gap-2.5 shrink-0">
+                  {club.website && (
+                    <a
+                      href={club.website}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-400/90 hover:text-cyan-300 transition-colors"
+                      title={`Visit ${club.name} official website`}
+                    >
+                      Site <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  <Link
+                    href={`/clubs/${club.slug}`}
+                    className="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300"
+                  >
+                    Club Hub →
+                  </Link>
+                </div>
               </div>
             </div>
           ))}

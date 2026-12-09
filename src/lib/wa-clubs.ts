@@ -38,7 +38,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#1D4ED8",
     secondaryColor: "#F59E0B",
-    website: "https://www.atleticofc.org",
+    website: "https://atleticofutbol.com/",
     patterns: [/\batletico\s*fc\b/i, /\batletico\s*azul\b/i, /\batletico\s*oro\b/i, /\balbion sc washington\b/i],
   },
   {
@@ -51,7 +51,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#0F766E",
     secondaryColor: "#0F172A",
-    website: "https://www.mtrainierfc.org",
+    website: "https://www.playmrac.com/soccer/",
     patterns: [/\bmt\.?\s*rainier\b/i, /\bmount rainier\b/i],
   },
   {
@@ -77,7 +77,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#16A34A",
     secondaryColor: "#0F172A",
-    website: "https://www.sozosports.net",
+    website: "https://www.sozofc.com/",
     patterns: [/\bsozo\b/i],
   },
   {
@@ -103,7 +103,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#DC2626",
     secondaryColor: "#111827",
-    website: "https://www.crossfiresoccer.org",
+    website: "https://crossfiresoccer.org/",
     patterns: [/\bcrossfire\b/i, /\bxf\b/i],
   },
   {
@@ -142,7 +142,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#0284C7",
     secondaryColor: "#0F172A",
-    website: "https://www.pacnwsc.org",
+    website: "https://www.pacificnorthwestsoccerclub.org/",
     patterns: [/\bpacnw\b/i, /\bpac\s*nw\b/i, /\bpacific northwest\b/i],
   },
   {
@@ -194,7 +194,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#16A34A",
     secondaryColor: "#1E3A8A",
-    website: "https://www.spokanesc.org",
+    website: "https://spokanesounders.org/",
     patterns: [/\bspokane sounders\b/i, /\bspokane shadow\b/i, /\bspokane sc\b/i],
   },
   {
@@ -259,7 +259,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#1E40AF",
     secondaryColor: "#EF4444",
-    website: "https://www.whatcomfc.com",
+    website: "https://whatcomfcrangers.org/",
     patterns: [/\bwhatcom\b/i, /\bwfc rangers\b/i],
   },
   {
@@ -297,6 +297,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#0D9488",
     secondaryColor: "#0F172A",
+    website: "https://www.cascadefc.org/",
     patterns: [/\bcascade fc\b/i, /\bcascade foothills\b/i],
   },
   {
@@ -309,6 +310,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#1D4ED8",
     secondaryColor: "#F59E0B",
+    website: "https://www.highlinepremier.com/",
     patterns: [/\bhighline premier\b/i, /\bhighline\b/i, /\bhpfc\b/i],
   },
   {
@@ -321,6 +323,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#047857",
     secondaryColor: "#0F172A",
+    website: "https://www.kitsapalliancefc.com/",
     patterns: [/\bkitsap alliance\b/i, /\bkitsap\b/i],
   },
   {
@@ -357,6 +360,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#0284C7",
     secondaryColor: "#16A34A",
+    website: "https://www.nwunited.org/",
     patterns: [/\bnorthwest united\b/i, /\bnw united\b/i, /\bnwu\b/i],
   },
   {
@@ -381,6 +385,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#0891B2",
     secondaryColor: "#1E293B",
+    website: "https://www.wesurfsc.com/",
     patterns: [/\bwashington east\b/i, /\bwa east\b/i],
   },
   {
@@ -417,6 +422,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#DC2626",
     secondaryColor: "#1E293B",
+    website: "https://wenatcheefa.org/",
     patterns: [/\bwenatchee/i],
   },
   {
@@ -429,6 +435,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#16A34A",
     secondaryColor: "#0F172A",
+    website: "https://www.centralwashingtonsocceracademy.com/",
     patterns: [/\byakima\b/i, /\bcentral washington\b/i, /\bcwsa\b/i],
   },
   {
@@ -441,7 +448,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#1D4ED8",
     secondaryColor: "#FACC15",
-    website: "https://www.columbiapremiersc.com",
+    website: "https://www.columbiapremier.com/",
     patterns: [/\bcolumbia premier\b/i],
   },
   {
@@ -454,6 +461,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#0EA5E9",
     secondaryColor: "#0F172A",
+    website: "https://soundfc.org/",
     patterns: [/\bsound fc\b/i],
   },
   {
@@ -551,6 +559,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: false,
     primaryColor: "#00482B",
     secondaryColor: "#EAE827",
+    website: "https://www.timbers.com/academy/about",
     patterns: [/\bportland timbers\b/i, /\btimbers academy\b/i],
   },
   {
@@ -563,6 +572,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: false,
     primaryColor: "#991B1B",
     secondaryColor: "#111827",
+    website: "https://www.thorns.com/academy",
     patterns: [/\bportland thorns\b/i, /\bthorns academy\b/i],
   },
   {
@@ -575,6 +585,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: false,
     primaryColor: "#00245E",
     secondaryColor: "#9DC2EA",
+    website: "https://www.whitecapsfc.com/academy/",
     patterns: [/\bvancouver whitecaps\b/i, /\bwhitecaps\b/i],
   },
   {
@@ -611,6 +622,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: false,
     primaryColor: "#1D4ED8",
     secondaryColor: "#F8FAFC",
+    website: "https://www.westsidemetros.org/",
     patterns: [/\bwestside metros\b/i, /\bwestside timbers\b/i],
   },
   {
@@ -623,6 +635,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: false,
     primaryColor: "#2563EB",
     secondaryColor: "#0F172A",
+    website: "https://www.hillsbororush.org/",
     patterns: [/\bhillsboro rush\b/i],
   },
   {
@@ -635,6 +648,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: false,
     primaryColor: "#06B6D4",
     secondaryColor: "#0F172A",
+    website: "https://oregonsurf.org/",
     patterns: [/\boregon surf\b/i],
   },
   {
@@ -647,6 +661,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: false,
     primaryColor: "#DC2626",
     secondaryColor: "#0F172A",
+    website: "https://saintssocceracademy.org/",
     patterns: [/\bsaints academy\b/i],
   },
   {
@@ -659,6 +674,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: false,
     primaryColor: "#0EA5E9",
     secondaryColor: "#0F172A",
+    website: "https://soccerchanceacademy.us/",
     patterns: [/\bsoccer chance\b/i],
   },
   {
@@ -671,6 +687,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: false,
     primaryColor: "#15803D",
     secondaryColor: "#CA8A04",
+    website: "https://boisetimbersthorns.org/",
     patterns: [/\bboise\b/i, /\bidaho rush\b/i],
   },
   {
@@ -719,6 +736,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: false,
     primaryColor: "#0067B1",
     secondaryColor: "#0F172A",
+    website: "https://www.sjearthquakes.com/academy/",
     patterns: [/\bsan jose earthquakes\b/i, /\bsj earthquakes\b/i],
   },
   {
@@ -877,6 +895,84 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     secondaryColor: "#F8FAFC",
     patterns: [/\bsf glens\b/i, /\bsan francisco glens\b/i],
   },
+  {
+    slug: "la-galaxy",
+    name: "LA Galaxy",
+    shortName: "LA Galaxy",
+    city: "Carson",
+    region: "Southern California",
+    state: "CA",
+    isWa: false,
+    primaryColor: "#00245D",
+    secondaryColor: "#FFD200",
+    website: "https://www.lagalaxy.com/academy/",
+    patterns: [/\bla galaxy\b/i],
+  },
+  {
+    slug: "los-angeles-football-club",
+    name: "Los Angeles Football Club",
+    shortName: "LAFC",
+    city: "Los Angeles",
+    region: "Southern California",
+    state: "CA",
+    isWa: false,
+    primaryColor: "#111827",
+    secondaryColor: "#C39E6D",
+    website: "https://www.lafc.com/academy/",
+    patterns: [/\blos angeles football club\b/i, /\blafc\b/i],
+  },
+  {
+    slug: "san-diego-fc",
+    name: "San Diego FC",
+    shortName: "San Diego FC",
+    city: "San Diego",
+    region: "Southern California",
+    state: "CA",
+    isWa: false,
+    primaryColor: "#041E42",
+    secondaryColor: "#00A3E0",
+    website: "https://www.sandiegofc.com/academy/",
+    patterns: [/\bsan diego fc\b/i],
+  },
+  {
+    slug: "real-salt-lake",
+    name: "Real Salt Lake",
+    shortName: "Real Salt Lake",
+    city: "Herriman",
+    region: "Utah",
+    state: "UT",
+    isWa: false,
+    primaryColor: "#B30838",
+    secondaryColor: "#013A81",
+    website: "https://www.rsl.com/academy/",
+    patterns: [/\breal salt lake\b/i, /\brsl\b/i],
+  },
+  {
+    slug: "la-roca-fc",
+    name: "La Roca FC",
+    shortName: "La Roca FC",
+    city: "South Weber",
+    region: "Utah",
+    state: "UT",
+    isWa: false,
+    primaryColor: "#1D4ED8",
+    secondaryColor: "#FACC15",
+    website: "https://larocafc.com/",
+    patterns: [/\bla roca\b/i],
+  },
+  {
+    slug: "utah-avalanche",
+    name: "Utah Avalanche",
+    shortName: "Utah Avalanche",
+    city: "Salt Lake City",
+    region: "Utah",
+    state: "UT",
+    isWa: false,
+    primaryColor: "#0284C7",
+    secondaryColor: "#0F172A",
+    website: "https://utahavalanche.com/",
+    patterns: [/\butah avalanche\b/i],
+  },
 ];
 
 const FALLBACK_COLORS = [
@@ -923,9 +1019,21 @@ export function resolveOrCreateClub(
     if (def.patterns.some((p) => p.test(cleaned))) {
       const existing = db.prepare("SELECT * FROM clubs WHERE slug = ?").get(def.slug) as ClubRow | undefined;
       if (existing) {
+        const updates: string[] = [];
+        const params: Array<string | number> = [];
         if (opts.logoUrl && !existing.logo_url) {
-          db.prepare("UPDATE clubs SET logo_url = ? WHERE id = ?").run(opts.logoUrl, existing.id);
+          updates.push("logo_url = ?");
+          params.push(opts.logoUrl);
           existing.logo_url = opts.logoUrl;
+        }
+        if (def.website && existing.website !== def.website) {
+          updates.push("website = ?");
+          params.push(def.website);
+          existing.website = def.website;
+        }
+        if (updates.length > 0) {
+          params.push(existing.id);
+          db.prepare(`UPDATE clubs SET ${updates.join(", ")} WHERE id = ?`).run(...params);
         }
         return existing;
       }
@@ -983,6 +1091,50 @@ export function resolveOrCreateClub(
   );
 
   return db.prepare("SELECT * FROM clubs WHERE slug = ?").get(slug) as unknown as ClubRow;
+}
+
+/**
+ * Refresh verified websites, cities, and regions for existing clubs matching CANONICAL_CLUBS.
+ */
+export function syncCanonicalClubMetadata(): { updated: number } {
+  const db = getDb();
+  const rows = db.prepare("SELECT id, slug, name, city, region, state, website FROM clubs").all() as unknown as Array<{
+    id: number;
+    slug: string;
+    name: string;
+    city: string;
+    region: string;
+    state: string;
+    website: string | null;
+  }>;
+
+  let updated = 0;
+  const updateStmt = db.prepare(
+    "UPDATE clubs SET city = ?, region = ?, state = ?, website = ? WHERE id = ?"
+  );
+
+  for (const row of rows) {
+    const def =
+      CANONICAL_CLUBS.find((c) => c.slug === row.slug) ||
+      CANONICAL_CLUBS.find((c) => c.patterns.some((p) => p.test(row.name)));
+    if (!def) continue;
+
+    const nextCity = def.city || row.city;
+    const nextRegion = def.region || row.region;
+    const nextState = def.state || row.state;
+    const nextWebsite = def.website ?? row.website;
+
+    if (
+      nextCity !== row.city ||
+      nextRegion !== row.region ||
+      nextState !== row.state ||
+      nextWebsite !== row.website
+    ) {
+      updateStmt.run(nextCity, nextRegion, nextState, nextWebsite, row.id);
+      updated += 1;
+    }
+  }
+  return { updated };
 }
 
 export function normalizeAgeGroup(raw: string): string {

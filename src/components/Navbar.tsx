@@ -20,12 +20,22 @@ export function getStoredWatchlist(): number[] {
   }
 }
 
+export function setStoredWatchlist(ids: number[]): number[] {
+  const clean = [...new Set(ids.filter((n) => Number.isInteger(n) && n > 0))];
+  window.localStorage.setItem(WATCHLIST_KEY, JSON.stringify(clean));
+  window.dispatchEvent(new CustomEvent("wa-watchlist-updated", { detail: clean }));
+  return clean;
+}
+
+export function mergeStoredWatchlist(ids: number[]): number[] {
+  const current = getStoredWatchlist();
+  return setStoredWatchlist([...current, ...ids]);
+}
+
 export function toggleWatchlistTeam(teamId: number): number[] {
   const current = getStoredWatchlist();
   const next = current.includes(teamId) ? current.filter((id) => id !== teamId) : [...current, teamId];
-  window.localStorage.setItem(WATCHLIST_KEY, JSON.stringify(next));
-  window.dispatchEvent(new CustomEvent("wa-watchlist-updated", { detail: next }));
-  return next;
+  return setStoredWatchlist(next);
 }
 
 export function Navbar() {
