@@ -1,0 +1,4 @@
+# Replace with your domain (e.g. wasoccertracker.com) — Caddy auto-provisions Let's Encrypt HTTPS.
+:80 {
+    reverse_proxy app:3456
+}

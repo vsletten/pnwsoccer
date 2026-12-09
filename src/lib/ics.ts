@@ -1,0 +1,125 @@
+import type { MatchRow } from "./db";
+
+function escapeIcs(text: string): string {
+  return text
+    .replace(/\\/g, "\\\\")
+    .replace(/\n/g, "\\n")
+    .replace(/,/g, "\\,")
+    .replace(/;/g, "\\;");
+}
+
+function formatUtcTimestamp(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    date.getUTCFullYear().toString() +
+    pad(date.getUTCMonth() + 1) +
+    pad(date.getUTCDate()) +
+    "T" +
+    pad(date.getUTCHours()) +
+    pad(date.getUTCMinutes()) +
+    pad(date.getUTCSeconds()) +
+    "Z"
+  );
+}
+
+function parseMatchStart(m: MatchRow): { start: Date; isAllDay: boolean } | null {
+  if (m.kickoff_utc) {
+    const d = new Date(m.kickoff_utc);
+    if (!Number.isNaN(d.getTime())) return { start: d, isAllDay: false };
+  }
+  if (m.local_date) {
+    // Parse YYYY-MM-DD + optional local_time like "13:00" or "1:30 PM" in Pacific Time (-08:00 / -07:00)
+    const dateMatch = m.local_date.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!dateMatch) return null;
+    const [, y, mo, da] = dateMatch;
+    if (m.local_time && /\d/.test(m.local_time)) {
+      let hours = 12;
+      let mins = 0;
+      const t12 = m.local_time.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+      const t24 = m.local_time.match(/^(\d{1,2}):(\d{2})/);
+      if (t12) {
+        hours = parseInt(t12[1], 10);
+        mins = parseInt(t12[2], 10);
+        const ap = t12[3].toUpperCase();
+        if (ap === "PM" && hours < 12) hours += 12;
+        if (ap === "AM" && hours === 12) hours = 0;
+      } else if (t24) {
+        hours = parseInt(t24[1], 10);
+        mins = parseInt(t24[2], 10);
+      }
+      // Approximate PT offset: PDT (-07:00) Apr–Oct, PST (-08:00) Nov–Mar
+      const monthNum = parseInt(mo, 10);
+      const offset = monthNum >= 4 && monthNum <= 10 ? "-07:00" : "-08:00";
+      const iso = `${y}-${mo}-${da}T${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}:00${offset}`;
+      const d = new Date(iso);
+      if (!Number.isNaN(d.getTime())) return { start: d, isAllDay: false };
+    }
+    return { start: new Date(`${y}-${mo}-${da}T00:00:00Z`), isAllDay: true };
+  }
+  return null;
+}
+
+export interface IcsMatch extends MatchRow {
+  league_short_name?: string;
+  division_name?: string;
+}
+
+export function buildIcsFeed(calName: string, matches: IcsMatch[]): string {
+  const nowStamp = formatUtcTimestamp(new Date());
+  const lines: string[] = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//PNW Soccer//pnwsoccer.ai Youth Soccer Schedule//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    `X-WR-CALNAME:${escapeIcs(calName)}`,
+    "X-WR-TIMEZONE:America/Los_Angeles",
+    "REFRESH-INTERVAL;VALUE=DURATION:PT2H",
+  ];
+
+  for (const m of matches) {
+    const parsed = parseMatchStart(m);
+    if (!parsed) continue;
+
+    const scorePart =
+      m.status === "final" && m.home_score !== null && m.away_score !== null
+        ? ` (${m.home_score}-${m.away_score})`
+        : "";
+    const prefix = m.league_short_name ? `[${m.league_short_name}] ` : "";
+    const summary = `${prefix}${m.home_team_name} vs ${m.away_team_name}${scorePart}`;
+
+    const locationParts = [m.venue_name, m.field_name, m.venue_address].filter(Boolean);
+    const location = locationParts.join(" — ");
+
+    const descLines = [
+      m.league_short_name ? `League: ${m.league_short_name}` : null,
+      m.division_name ? `Division: ${m.division_name}` : null,
+      m.status === "final" && m.home_score !== null && m.away_score !== null
+        ? `Final Score: ${m.home_team_name} ${m.home_score} - ${m.away_score} ${m.away_team_name}`
+        : "Status: Scheduled",
+      location ? `Venue: ${location}` : null,
+      "Source: pnwsoccer.ai (unofficial)",
+    ].filter(Boolean);
+
+    lines.push("BEGIN:VEVENT");
+    lines.push(`UID:pnwsoccer-match-${m.id}@pnwsoccer.ai`);
+    lines.push(`DTSTAMP:${nowStamp}`);
+
+    if (parsed.isAllDay) {
+      const ymd = m.local_date!.replace(/-/g, "").slice(0, 8);
+      lines.push(`DTSTART;VALUE=DATE:${ymd}`);
+    } else {
+      const end = new Date(parsed.start.getTime() + 105 * 60 * 1000); // 1h45m soccer slot
+      lines.push(`DTSTART:${formatUtcTimestamp(parsed.start)}`);
+      lines.push(`DTEND:${formatUtcTimestamp(end)}`);
+    }
+
+    lines.push(`SUMMARY:${escapeIcs(summary)}`);
+    if (location) lines.push(`LOCATION:${escapeIcs(location)}`);
+    lines.push(`DESCRIPTION:${escapeIcs(descLines.join("\n"))}`);
+    lines.push("END:VEVENT");
+  }
+
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n") + "\r\n";
+}

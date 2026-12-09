@@ -1,0 +1,22 @@
+{
+	email {$ACME_EMAIL:admin@pnwsoccer.ai}
+}
+
+www.pnwsoccer.ai {
+	redir https://pnwsoccer.ai{uri} permanent
+}
+
+pnwsoccer.ai {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer-when-downgrade"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://kitman.imgix.net https://s3.amazonaws.com; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	reverse_proxy pnwsoccer:3456
+}

@@ -1,0 +1,31 @@
+{
+  "name": "wa-soccer-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3456",
+    "build": "next build",
+    "start": "next start --port 3456",
+    "sync": "tsx src/scripts/sync.ts",
+    "sync:mls": "tsx src/scripts/sync.ts mls-next",
+    "sync:ecnl": "tsx src/scripts/sync.ts ecnl",
+    "sync:rcl": "tsx src/scripts/sync.ts rcl",
+    "sync:wpl": "tsx src/scripts/sync.ts wpl",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.7",
+    "@types/node": "^22.15.18",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.4",
+    "tailwindcss": "^4.1.7",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

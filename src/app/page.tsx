@@ -1,0 +1,233 @@
+import Link from "next/link";
+import { MapPin, Calendar, Activity, Trophy } from "lucide-react";
+import {
+  getAllLeagues,
+  getClubDirectory,
+  getFeaturedUpcomingMatches,
+  getRecentWaResults,
+} from "@/lib/queries";
+import { ClubPicker } from "@/components/ClubPicker";
+import { ClubBadge } from "@/components/ClubBadge";
+import { LeaguePill } from "@/components/LeaguePill";
+
+export const dynamic = "force-dynamic";
+
+function formatShortDate(iso?: string | null): string {
+  if (!iso) return "TBD";
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(d);
+}
+
+export default function HomePage() {
+  const leagues = getAllLeagues();
+  const clubs = getClubDirectory();
+  const upcoming = getFeaturedUpcomingMatches(6);
+  const recent = getRecentWaResults(6);
+
+  const waClubsCount = clubs.filter((c) => c.is_wa).length;
+  const totalTeams = leagues.reduce((s, l) => s + l.team_count, 0);
+  const totalMatches = leagues.reduce((s, l) => s + l.match_count, 0);
+
+  return (
+    <div className="pitch-grid">
+      {/* Stadium Hero */}
+      <section className="relative border-b border-slate-800/70 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-8 sm:pt-14 sm:pb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-4">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                Live 2026–27 Season · Pacific Northwest
+              </div>
+              <h1 className="font-display italic font-extrabold text-4xl sm:text-6xl tracking-tight text-white leading-[0.95]">
+                THE FINAL BOSS OF{" "}
+                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                  PNW YOUTH SOCCER
+                </span>
+              </h1>
+              <p className="text-slate-300 text-base sm:text-lg mt-4 max-w-2xl leading-relaxed">
+                Every club, division, PPM standing, match preview, Google Maps field pin, PNW weather forecast, and
+                auto-syncing <code className="text-cyan-300 text-sm">.ics</code> calendar across{" "}
+                <strong className="text-white">MLS NEXT</strong>, <strong className="text-white">ECNL</strong>,{" "}
+                <strong className="text-white">RCL</strong>, and <strong className="text-white">WPL</strong> — in one
+                fast stadium tracker.
+              </p>
+            </div>
+
+            {/* Live Statewide Counters */}
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+              <div className="glass-panel rounded-xl px-4 py-3 text-center">
+                <div className="font-display italic font-extrabold text-2xl sm:text-3xl text-emerald-400 tabular-nums">
+                  {waClubsCount}
+                </div>
+                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">WA Clubs</div>
+              </div>
+              <div className="glass-panel rounded-xl px-4 py-3 text-center">
+                <div className="font-display italic font-extrabold text-2xl sm:text-3xl text-white tabular-nums">
+                  {totalTeams}
+                </div>
+                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Teams</div>
+              </div>
+              <div className="glass-panel rounded-xl px-4 py-3 text-center">
+                <div className="font-display italic font-extrabold text-2xl sm:text-3xl text-cyan-400 tabular-nums">
+                  {totalMatches.toLocaleString()}
+                </div>
+                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Matches</div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4 Priority League Status Pills */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-7">
+            {leagues.map((l) => (
+              <Link
+                key={l.slug}
+                href={`/leagues?league=${l.slug}`}
+                className="glass-panel rounded-xl p-3.5 hover:border-emerald-500/45 transition flex flex-col justify-between gap-2 group"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <LeaguePill slug={l.slug} label={l.short_name} />
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${
+                      l.sync_status === "ok"
+                        ? "bg-emerald-500/15 text-emerald-300"
+                        : l.sync_status === "gated"
+                          ? "bg-violet-500/15 text-violet-300"
+                          : "bg-slate-800 text-slate-400"
+                    }`}
+                  >
+                    {l.sync_status === "ok" ? "Live Sync" : l.sync_status === "gated" ? "Event Hub" : l.sync_status}
+                  </span>
+                </div>
+                <div className="text-xs text-slate-400 tabular-nums flex items-center justify-between">
+                  <span>
+                    <strong className="text-white">{l.team_count}</strong> teams ·{" "}
+                    <strong className="text-white">{l.match_count.toLocaleString()}</strong> games
+                  </span>
+                  <span className="text-emerald-400 group-hover:translate-x-0.5 transition-transform">→</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        {/* Club Picker */}
+        <ClubPicker clubs={clubs} />
+
+        {/* Live Matchday Spotlight: Upcoming + Latest Results */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <section className="glass-panel rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-display italic font-extrabold text-2xl text-white flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-cyan-400" />
+                UPCOMING WA FIXTURES
+              </h2>
+              <Link href="/leagues" className="text-xs font-semibold text-emerald-400 hover:underline">
+                Browse Divisions →
+              </Link>
+            </div>
+            <div className="space-y-2.5">
+              {upcoming.map((m) => (
+                <div
+                  key={m.id}
+                  className="rounded-xl bg-slate-900/75 border border-slate-800 hover:border-cyan-500/35 p-3.5 transition"
+                >
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span className="font-semibold text-cyan-300">
+                      {formatShortDate(m.local_date)}
+                      {m.local_time ? ` · ${m.local_time}` : ""}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[11px] text-slate-400 truncate max-w-[140px]">{m.division_name}</span>
+                      <LeaguePill slug={m.league_slug} label={m.league_short_name} compact />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm">
+                    <Link
+                      href={m.home_team_slug ? `/teams/${m.home_team_slug}` : "#"}
+                      className="flex items-center gap-2 min-w-0 hover:text-emerald-300 transition"
+                    >
+                      <ClubBadge name={m.home_team_name} logoUrl={m.home_club_logo} primaryColor={m.home_club_color} size="xs" />
+                      <span className="font-semibold text-white truncate">{m.home_team_name}</span>
+                    </Link>
+                    <span className="text-xs font-bold text-slate-500 px-1">vs</span>
+                    <Link
+                      href={m.away_team_slug ? `/teams/${m.away_team_slug}` : "#"}
+                      className="flex items-center justify-end gap-2 min-w-0 hover:text-emerald-300 transition text-right"
+                    >
+                      <span className="font-semibold text-white truncate">{m.away_team_name}</span>
+                      <ClubBadge name={m.away_team_name} logoUrl={m.away_club_logo} primaryColor={m.away_club_color} size="xs" />
+                    </Link>
+                  </div>
+                  {m.venue_name && (
+                    <div className="mt-2 pt-1.5 border-t border-slate-800/70 text-[11px] text-slate-400 flex items-center gap-1 truncate">
+                      <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
+                      {m.venue_name}
+                      {m.field_name ? ` · ${m.field_name}` : ""}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="glass-panel rounded-2xl p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="font-display italic font-extrabold text-2xl text-white flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-emerald-400" />
+                LATEST WA RESULTS
+              </h2>
+              <Link href="/status" className="text-xs font-semibold text-slate-400 hover:text-white inline-flex items-center gap-1">
+                <Activity className="w-3.5 h-3.5" /> Sync Status
+              </Link>
+            </div>
+            <div className="space-y-2.5">
+              {recent.map((m) => (
+                <div
+                  key={m.id}
+                  className="rounded-xl bg-slate-900/75 border border-slate-800 hover:border-emerald-500/35 p-3.5 transition"
+                >
+                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                    <span>{formatShortDate(m.local_date)}</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[11px] text-slate-400 truncate max-w-[140px]">{m.division_name}</span>
+                      <LeaguePill slug={m.league_slug} label={m.league_short_name} compact />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm">
+                    <Link
+                      href={m.home_team_slug ? `/teams/${m.home_team_slug}` : "#"}
+                      className="flex items-center gap-2 min-w-0 hover:text-emerald-300 transition"
+                    >
+                      <ClubBadge name={m.home_team_name} logoUrl={m.home_club_logo} primaryColor={m.home_club_color} size="xs" />
+                      <span className="font-semibold text-white truncate">{m.home_team_name}</span>
+                    </Link>
+                    <span className="font-display italic font-extrabold text-lg text-emerald-300 tabular-nums px-2">
+                      {m.home_score}–{m.away_score}
+                    </span>
+                    <Link
+                      href={m.away_team_slug ? `/teams/${m.away_team_slug}` : "#"}
+                      className="flex items-center justify-end gap-2 min-w-0 hover:text-emerald-300 transition text-right"
+                    >
+                      <span className="font-semibold text-white truncate">{m.away_team_name}</span>
+                      <ClubBadge name={m.away_team_name} logoUrl={m.away_club_logo} primaryColor={m.away_club_color} size="xs" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
