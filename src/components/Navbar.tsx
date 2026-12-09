@@ -65,13 +65,13 @@ export function Navbar() {
             <div className="font-display italic font-extrabold text-xl tracking-wide text-white">
               PNW <span className="text-emerald-400">SOCCER</span>
             </div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5 hidden sm:block">
+            <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5 hidden lg:block">
               pnwsoccer.ai · MLS NEXT · ECNL · RCL · WPL
             </div>
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-2">
+        <nav className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {links.map((item) => {
             const Icon = item.icon;
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -79,14 +79,14 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`relative flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                     : "text-slate-300 hover:text-white hover:bg-slate-800/60 border border-transparent"
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="hidden sm:inline">{item.label}</span>
+                <span className="hidden sm:inline whitespace-nowrap">{item.label}</span>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 tabular-nums">
                     {item.badge}
@@ -98,11 +98,11 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setFeedbackOpen(true)}
-            className="ml-1 flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 hover:bg-cyan-500/25 hover:text-cyan-200 transition-colors cursor-pointer"
+            className="ml-1 flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 hover:bg-cyan-500/25 hover:text-cyan-200 transition-colors cursor-pointer"
             title="Submit Beta Feedback"
           >
             <MessageSquarePlus className="w-4 h-4 shrink-0" />
-            <span className="hidden md:inline">Feedback</span>
+            <span className="hidden md:inline whitespace-nowrap">Feedback</span>
           </button>
         </nav>
       </div>

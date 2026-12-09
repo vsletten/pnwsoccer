@@ -417,7 +417,7 @@ export const CANONICAL_CLUBS: CanonicalClubDef[] = [
     isWa: true,
     primaryColor: "#DC2626",
     secondaryColor: "#1E293B",
-    patterns: [/\bwenatchee\b/i],
+    patterns: [/\bwenatchee/i],
   },
   {
     slug: "yakima-united",

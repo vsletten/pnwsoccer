@@ -195,7 +195,7 @@ export default function SponsorsPage() {
                 <div key={region} className="rounded-xl bg-slate-900/75 border border-slate-800 p-2.5">
                   <div className="font-bold text-white">{region}</div>
                   <div className="text-[11px] text-emerald-400 tabular-nums mt-0.5">
-                    {info.clubs} clubs · {info.teams} teams
+                    {info.clubs} {info.clubs === 1 ? "club" : "clubs"} · {info.teams} {info.teams === 1 ? "team" : "teams"}
                   </div>
                   <div className="text-[11px] text-slate-400 truncate mt-0.5">{info.sample.join(", ")}</div>
                 </div>
