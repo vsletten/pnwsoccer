@@ -39,3 +39,8 @@ npm run dev           # http://localhost:3456
 ## Production Deployment (OVH VPS)
 
 See [DEPLOY_OVH.md](./DEPLOY_OVH.md) and [`deploy/pnwsoccer/`](./deploy/pnwsoccer/).
+
+## License
+
+Copyright (c) 2026 Victor Sletten. Licensed under the [PolyForm Noncommercial License 1.0.0](./LICENSE) (`PolyForm-Noncommercial-1.0.0`) — free for personal, family, club, and other non-commercial use; commercial use requires permission.
+
