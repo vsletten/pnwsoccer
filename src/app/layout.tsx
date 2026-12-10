@@ -91,6 +91,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Local Sponsors
               </Link>
               <span>·</span>
+              <Link href="/privacy" className="text-slate-300 hover:text-white transition">
+                Privacy
+              </Link>
+              <span>·</span>
               <span>Weather via Open-Meteo</span>
               <span>·</span>
               <span>2026–27 Season</span>
