@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Layers, ArrowRight } from "lucide-react";
 import { getLeaguesExplorerData } from "@/lib/queries";
 import { LeaguesExplorerClient } from "@/components/LeaguesExplorerClient";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "PNW Youth Soccer Leagues & Standings — MLS NEXT, ECNL, RCL, WPL",
+  description:
+    "Browse 2026–27 Pacific Northwest youth soccer divisions and live PPM standings across MLS NEXT, ECNL / ECNL RL Northwest, Washington Youth Soccer RCL, and WPL.",
+  alternates: { canonical: "/leagues" },
+};
 
 export default async function LeaguesPage({
   searchParams,

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, Globe, Calendar, Trophy } from "lucide-react";
@@ -9,6 +10,34 @@ import { SponsorSlot } from "@/components/SponsorSlot";
 import { googleMapsUrl } from "@/lib/venues";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const data = getClubDetail(slug);
+  if (!data) {
+    return { title: "Club Not Found" };
+  }
+  const { club, teams, totals } = data;
+  const leagues = [...new Set(teams.map((t) => t.league_short_name))].join(", ");
+  const location = club.city ? `${club.city}, ${club.state}` : club.region;
+  const title = `${club.name} — Schedules, Standings & Teams (2026–27)`;
+  const description = `${club.name} (${location}) youth soccer hub: ${teams.length} active 2026–27 teams across ${leagues || "PNW leagues"}, combined ${totals.wins}-${totals.draws}-${totals.losses} record (${totals.ppm.toFixed(2)} PPM), schedules, field maps, and results.`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/clubs/${club.slug}` },
+    openGraph: {
+      title: `${club.name} — 2026–27 Club Hub | PNW Soccer`,
+      description,
+      url: `https://pnwsoccer.ai/clubs/${club.slug}`,
+    },
+  };
+}
 
 function formatShortDate(iso?: string | null): string {
   if (!iso) return "TBD";
@@ -30,8 +59,27 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
   const { club, teams, upcomingMatches, recentResults, totals } = data;
   const uniqueLeagues = [...new Set(teams.map((t) => t.league_slug))];
 
+  const clubJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SportsOrganization",
+    name: club.name,
+    sport: "Soccer",
+    url: `https://pnwsoccer.ai/clubs/${club.slug}`,
+    ...(club.website ? { sameAs: [club.website] } : {}),
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: club.city || club.region,
+      addressRegion: club.state || "WA",
+      addressCountry: "US",
+    },
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(clubJsonLd) }}
+      />
       <Link
         href="/"
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-emerald-300 transition"

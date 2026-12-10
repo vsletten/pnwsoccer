@@ -16,9 +16,10 @@ import { ProgramsClient } from "@/components/ProgramsClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "WA Elite Pathways: WYS EPD, WPL Academy & National Showcases — PNW Soccer",
+  title: "WA Elite Pathways: WYS EPD, WPL Academy & National Showcases",
   description:
     "Guide to Washington youth soccer elite selection programs — WYS Elite Player Development (EPD / ODP), WPL Academy (US Club PDP & id2), and the 2026–27 national showcase calendar.",
+  alternates: { canonical: "/programs" },
 };
 
 export default function ProgramsPage() {

@@ -34,8 +34,26 @@ export default function HomePage() {
   const totalTeams = leagues.reduce((s, l) => s + l.team_count, 0);
   const totalMatches = leagues.reduce((s, l) => s + l.match_count, 0);
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "PNW Soccer",
+    alternateName: "Pacific NW Youth Soccer Hub",
+    url: "https://pnwsoccer.ai",
+    description:
+      "Unified Pacific Northwest & Washington youth soccer schedules, PPM standings, club hubs, Starfire Sports guide, tournaments, and elite pathways across MLS NEXT, ECNL, RCL, and WPL.",
+    areaServed: {
+      "@type": "State",
+      name: "Washington",
+    },
+  };
+
   return (
     <div className="pitch-grid">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       {/* Stadium Hero */}
       <section className="relative border-b border-slate-800/70 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-8 sm:pt-14 sm:pb-10">

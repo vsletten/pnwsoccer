@@ -7,9 +7,10 @@ import { SponsorSlot } from "@/components/SponsorSlot";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "PNW Youth Soccer Tournaments (2026–27) — PNW Soccer",
+  title: "PNW Youth Soccer Tournaments (2026–27)",
   description:
     "Unified 2026–27 Washington & Pacific Northwest youth soccer tournament calendar — Starfire Sports cups, PacNW Winter Classic, Rainier Challenge, Crossfire Select Cup, Bigfoot, WYS State Cups, and .ics calendar downloads.",
+  alternates: { canonical: "/tournaments" },
 };
 
 export default function TournamentsPage() {
@@ -22,8 +23,46 @@ export default function TournamentsPage() {
   const confirmedCount = tournaments.filter((t) => t.end_date >= today && t.date_confidence === "confirmed").length;
   const regionCount = new Set(tournaments.map((t) => t.region)).size;
 
+  const confirmedUpcoming = tournaments.filter((t) => t.end_date >= today && t.date_confidence === "confirmed");
+  const eventsJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "2026–27 Pacific Northwest Youth Soccer Tournaments",
+    itemListElement: confirmedUpcoming.map((t, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "SportsEvent",
+        name: t.name,
+        startDate: t.start_date,
+        endDate: t.end_date,
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        location: {
+          "@type": "Place",
+          name: t.venue_name,
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: t.city,
+            addressRegion: t.state,
+            addressCountry: "US",
+          },
+        },
+        organizer: {
+          "@type": "Organization",
+          name: t.host_name,
+          ...(t.website_url ? { url: t.website_url } : {}),
+        },
+        description: t.summary,
+      },
+    })),
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(eventsJsonLd) }}
+      />
       {/* Hero */}
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="max-w-3xl">

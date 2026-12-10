@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import { MapPin, Sparkles, ShieldCheck, BarChart3, ExternalLink } from "lucide-react";
 import { getAllLeagues, getClubDirectory } from "@/lib/queries";
 import { getAudienceSummary } from "@/lib/analytics";
 import { SponsorInquiryForm } from "@/components/SponsorInquiryForm";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Local Community Sponsorships",
+  description:
+    "Sponsor Pacific Northwest youth soccer families across Washington clubs & matchdays with clean, regional, cookie-free sponsorships on pnwsoccer.ai.",
+  alternates: { canonical: "/sponsors" },
+};
 
 export default function SponsorsPage() {
   const leagues = getAllLeagues();

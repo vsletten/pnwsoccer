@@ -5,9 +5,48 @@ import { Navbar } from "@/components/Navbar";
 import { AnalyticsBeacon } from "@/components/AnalyticsBeacon";
 
 export const metadata: Metadata = {
-  title: "PNW Soccer — Pacific Northwest Youth Soccer Hub",
+  metadataBase: new URL("https://pnwsoccer.ai"),
+  title: {
+    default: "PNW Soccer — Pacific NW Youth Soccer Hub (MLS NEXT, ECNL, RCL, WPL)",
+    template: "%s | PNW Soccer",
+  },
   description:
-    "Unified Pacific Northwest youth soccer schedules, PPM standings, club hubs, match previews, field maps, weather forecasts, and live .ics calendar feeds across MLS NEXT, ECNL, RCL, and WPL.",
+    "Unified Pacific Northwest & Washington youth soccer schedules, PPM standings, club hubs, Starfire Sports complex guide, PNW tournaments, WYS EPD & WPL Academy pathways, pitch weather, and live .ics calendar feeds.",
+  keywords: [
+    "Washington youth soccer",
+    "Pacific Northwest youth soccer",
+    "PNW soccer schedules",
+    "MLS NEXT Washington",
+    "ECNL Northwest standings",
+    "RCL Washington Youth Soccer",
+    "WPL Washington Premier League",
+    "Starfire Sports tournaments",
+    "PNW youth soccer tournaments",
+    "WYS EPD",
+    "WPL Academy",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "PNW Soccer",
+    locale: "en_US",
+    url: "https://pnwsoccer.ai",
+    title: "PNW Soccer — Pacific NW Youth Soccer Hub",
+    description:
+      "Unified Washington & PNW youth soccer clubs, schedules, PPM standings, Starfire Sports hub, tournaments, EPD/WPL pathways, and auto-syncing .ics calendars.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PNW Soccer — Pacific NW Youth Soccer Hub",
+    description:
+      "Schedules, PPM standings, tournaments, Starfire Sports hub, and live .ics calendars across MLS NEXT, ECNL, RCL, and WPL.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -8,6 +9,33 @@ import { SponsorSlot } from "@/components/SponsorSlot";
 import { TeamTrackerClient } from "@/components/TeamTrackerClient";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const detail = getTeamDetail(slug);
+  if (!detail) {
+    return { title: "Team Not Found" };
+  }
+  const { team, division } = detail;
+  const rankStr = team.rank ? `#${team.rank} in ${division.name}` : division.name;
+  const title = `${team.name} (${team.league_short_name}) — Schedule, Standings & Results`;
+  const description = `2026–27 schedule, live PPM standings (${rankStr}, ${team.wins}-${team.draws}-${team.losses}, ${team.ppm.toFixed(2)} PPM), match previews, weather, field maps, and .ics calendar feed for ${team.name} (${team.club_name}).`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/teams/${team.slug}` },
+    openGraph: {
+      title: `${team.name} — ${team.league_short_name} | PNW Soccer`,
+      description,
+      url: `https://pnwsoccer.ai/teams/${team.slug}`,
+    },
+  };
+}
 
 export default async function TeamPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -21,8 +49,29 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
     (s) => s.league_id === team.league_id && s.gender === team.gender
   );
 
+  const teamJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SportsTeam",
+    name: team.name,
+    sport: "Soccer",
+    url: `https://pnwsoccer.ai/teams/${team.slug}`,
+    memberOf: {
+      "@type": "SportsOrganization",
+      name: `${team.league_name} — ${division.name}`,
+    },
+    parentOrganization: {
+      "@type": "SportsOrganization",
+      name: team.club_name,
+      url: `https://pnwsoccer.ai/clubs/${team.club_slug}`,
+    },
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(teamJsonLd) }}
+      />
       {/* Breadcrumb + Quick Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 text-xs font-semibold">

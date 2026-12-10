@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { WatchlistClient } from "@/components/WatchlistClient";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "My Family Hub",
+  description: "Pin your family's Washington youth soccer teams into one combined schedule and live .ics feed.",
+  robots: { index: false, follow: true },
+};
 
 export default function MyTeamsPage() {
   return (

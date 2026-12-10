@@ -19,9 +19,10 @@ import { SponsorSlot } from "@/components/SponsorSlot";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Starfire Sports Complex Hub (Tukwila, WA) — PNW Soccer",
+  title: "Starfire Sports Complex Hub (Tukwila, WA)",
   description:
     "Starfire Sports youth soccer tournament calendar, live Tukwila matchday weather, field & parking tips, and every tracked MLS NEXT, ECNL, and RCL match played at Starfire.",
+  alternates: { canonical: "/venues/starfire" },
 };
 
 function formatDateRange(startIso: string, endIso: string): string {
@@ -51,8 +52,33 @@ function formatShortDate(iso?: string | null): string {
 export default function StarfireVenuePage() {
   const { upcomingTournaments, upcomingMatches, recentResults, totalTrackedMatches } = getStarfireHubData();
 
+  const starfireJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "StadiumOrArena",
+    name: "Starfire Sports Complex",
+    url: "https://pnwsoccer.ai/venues/starfire",
+    sameAs: ["https://www.starfiresports.com/"],
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "14800 Starfire Way",
+      addressLocality: "Tukwila",
+      addressRegion: "WA",
+      postalCode: "98188",
+      addressCountry: "US",
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: 47.4694,
+      longitude: -122.2489,
+    },
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(starfireJsonLd) }}
+      />
       <div className="flex items-center gap-3 text-xs font-semibold">
         <Link href="/tournaments" className="text-slate-400 hover:text-emerald-300 inline-flex items-center gap-1">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to PNW Tournaments
