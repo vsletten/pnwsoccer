@@ -46,9 +46,9 @@ export default function HomePage() {
                 Live 2026–27 Season · Pacific Northwest
               </div>
               <h1 className="font-display italic font-extrabold text-4xl sm:text-6xl tracking-tight text-white leading-[0.95]">
-                THE FINAL BOSS OF{" "}
+                PACIFIC NW{" "}
                 <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-                  PNW YOUTH SOCCER
+                  YOUTH SOCCER HUB
                 </span>
               </h1>
               <p className="text-slate-300 text-base sm:text-lg mt-4 max-w-2xl leading-relaxed">
