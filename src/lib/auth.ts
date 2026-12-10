@@ -31,6 +31,23 @@ export function getPublicOrigin(_req?: Request): string {
   return process.env.NODE_ENV === "production" ? "https://pnwsoccer.ai" : "http://localhost:3456";
 }
 
+/**
+ * Strictly validate an internal post-login redirect path.
+ * Blocks protocol-relative ("//"), backslash ("/\evil.com"), and control chars.
+ */
+export function sanitizeNextPath(raw: string | null | undefined, fallback = "/my-teams"): string {
+  if (!raw || typeof raw !== "string") return fallback;
+  if (!raw.startsWith("/") || raw.startsWith("//")) return fallback;
+  if (raw.includes("\\") || /[\r\n\0-\x1f\x7f]/.test(raw)) return fallback;
+  try {
+    const resolved = new URL(raw, "https://pnwsoccer.ai");
+    if (resolved.origin !== "https://pnwsoccer.ai") return fallback;
+    return `${resolved.pathname}${resolved.search}${resolved.hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
 export function getEnabledProviders(): { google: boolean; microsoft: boolean } {
   return {
     google: Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim()),

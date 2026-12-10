@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const WMO_LABELS: Record<number, string> = {
   0: "Clear",
@@ -21,10 +22,27 @@ const WMO_LABELS: Record<number, string> = {
 };
 
 export async function GET(req: Request) {
+  const ip = getClientIp(req);
+  if (checkRateLimit({ bucket: "weather", ip, windowMs: 60_000, maxPerIp: 60, maxGlobal: 300 })) {
+    return NextResponse.json({ available: false }, { status: 429 });
+  }
+
   const { searchParams } = new URL(req.url);
-  const lat = Number(searchParams.get("lat") || "47.6062");
-  const lng = Number(searchParams.get("lng") || "-122.3321");
+  const rawLat = Number(searchParams.get("lat") ?? "47.61");
+  const rawLng = Number(searchParams.get("lng") ?? "-122.33");
   const date = searchParams.get("date");
+
+  // Validate finite North America bounds (covers PNW + national showcase travel hubs)
+  if (
+    !Number.isFinite(rawLat) ||
+    !Number.isFinite(rawLng) ||
+    rawLat < 24 ||
+    rawLat > 60 ||
+    rawLng < -135 ||
+    rawLng > -65
+  ) {
+    return NextResponse.json({ available: false }, { status: 400 });
+  }
 
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return NextResponse.json({ available: false });
@@ -35,6 +53,10 @@ export async function GET(req: Request) {
   if (diffDays < -1 || diffDays > 15) {
     return NextResponse.json({ available: false });
   }
+
+  // Round to 2 decimal places (~1.1 km) to prevent cache-busting query variations
+  const lat = rawLat.toFixed(2);
+  const lng = rawLng.toFixed(2);
 
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&start_date=${date}&end_date=${date}`;

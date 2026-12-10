@@ -5,6 +5,7 @@ import {
   getProviderConfig,
   getPublicOrigin,
   OAUTH_TX_COOKIE,
+  sanitizeNextPath,
   type OAuthProvider,
 } from "@/lib/auth";
 
@@ -27,8 +28,7 @@ export async function GET(
   const { verifier, challenge } = createPkcePair();
 
   const reqUrl = new URL(req.url);
-  const rawNext = reqUrl.searchParams.get("next") || "/my-teams";
-  const safeNext = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/my-teams";
+  const safeNext = sanitizeNextPath(reqUrl.searchParams.get("next"));
 
   const authParams = new URLSearchParams({
     client_id: cfg.clientId,

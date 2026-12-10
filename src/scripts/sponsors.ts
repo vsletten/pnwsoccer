@@ -37,6 +37,26 @@ if (cmd === "list") {
     console.error("Usage: sponsors add --name 'Manley Orthodontics' --tagline 'Proud supporter of Eastside youth soccer' --url 'https://...' [--regions 'Eastside'] [--slot club_banner|match_strip] [--cta 'Book Free Consult'] [--logo 'https://...'] [--color '#10b981']");
     process.exit(1);
   }
+  try {
+    const parsedUrl = new URL(url);
+    if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+      throw new Error("invalid protocol");
+    }
+  } catch {
+    console.error("Error: --url must be a valid https:// or http:// URL.");
+    process.exit(1);
+  }
+  if (flags.logo && !flags.logo.startsWith("/")) {
+    try {
+      const parsedLogo = new URL(flags.logo);
+      if (parsedLogo.protocol !== "https:" && parsedLogo.protocol !== "http:") {
+        throw new Error("invalid protocol");
+      }
+    } catch {
+      console.error("Error: --logo must be a relative /path or valid https:// or http:// URL.");
+      process.exit(1);
+    }
+  }
   const slug = flags.slug || slugify(name);
   const regions = flags.regions || "*";
   const slot = flags.slot || "club_banner";

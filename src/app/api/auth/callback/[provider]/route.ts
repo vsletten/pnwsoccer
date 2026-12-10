@@ -5,6 +5,7 @@ import {
   getProviderConfig,
   getPublicOrigin,
   OAUTH_TX_COOKIE,
+  sanitizeNextPath,
   SESSION_COOKIE,
   upsertOAuthUser,
   type OAuthProvider,
@@ -125,7 +126,7 @@ export async function GET(
     });
 
     const { rawToken, expiresAt } = createUserSession(user.id);
-    const nextPath = tx.next && tx.next.startsWith("/") && !tx.next.startsWith("//") ? tx.next : "/my-teams";
+    const nextPath = sanitizeNextPath(tx.next);
     const sep = nextPath.includes("?") ? "&" : "?";
 
     const res = NextResponse.redirect(`${origin}${nextPath}${sep}signed_in=1`);

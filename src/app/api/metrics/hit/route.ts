@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { recordPageView } from "@/lib/analytics";
-import { getClientIp } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const BOT_RE = /bot|crawler|spider|headless|lighthouse|curl|wget|python|uptime|monitor|pingdom/i;
 
@@ -21,6 +21,9 @@ export async function POST(req: Request) {
   }
 
   const ip = getClientIp(req);
+  if (checkRateLimit({ bucket: "metrics-hit", ip, windowMs: 60_000, maxPerIp: 60, maxGlobal: 600 })) {
+    return new NextResponse(null, { status: 204 });
+  }
 
   try {
     recordPageView({ pathname, ip, userAgent: ua });
