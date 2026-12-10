@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { recordPageView } from "@/lib/analytics";
+import { getClientIp } from "@/lib/rate-limit";
 
 const BOT_RE = /bot|crawler|spider|headless|lighthouse|curl|wget|python|uptime|monitor|pingdom/i;
 
@@ -19,10 +20,7 @@ export async function POST(req: Request) {
     return new NextResponse(null, { status: 204 });
   }
 
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown";
+  const ip = getClientIp(req);
 
   try {
     recordPageView({ pathname, ip, userAgent: ua });

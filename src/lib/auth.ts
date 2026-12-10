@@ -15,15 +15,20 @@ export const SESSION_COOKIE = "pnw_session";
 export const OAUTH_TX_COOKIE = "pnw_oauth_tx";
 const SESSION_TTL_DAYS = 30;
 
-export function getPublicOrigin(req?: Request): string {
-  const configured = process.env.PUBLIC_ORIGIN?.trim().replace(/\/+$/, "");
-  if (configured) return configured;
-  if (req) {
-    const proto = req.headers.get("x-forwarded-proto") || "https";
-    const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
-    if (host) return `${proto}://${host}`;
+export function getPublicOrigin(_req?: Request): string {
+  const configured = process.env.PUBLIC_ORIGIN?.trim();
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.origin;
+      }
+    } catch {
+      // ignore invalid PUBLIC_ORIGIN and fall back safely
+    }
   }
-  return "https://pnwsoccer.ai";
+  // Never derive redirect origins from untrusted Host / X-Forwarded-Host headers
+  return process.env.NODE_ENV === "production" ? "https://pnwsoccer.ai" : "http://localhost:3456";
 }
 
 export function getEnabledProviders(): { google: boolean; microsoft: boolean } {

@@ -18,5 +18,9 @@ pnwsoccer.ai {
 		-Server
 	}
 
-	reverse_proxy pnwsoccer:3456
+	reverse_proxy pnwsoccer:3456 {
+		header_up X-Real-IP {remote_host}
+		header_up -X-Forwarded-For
+		header_up X-Forwarded-For {remote_host}
+	}
 }

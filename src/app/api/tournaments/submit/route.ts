@@ -1,25 +1,14 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { sendAmxEmail } from "@/lib/amx-mailer";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const RATE_WINDOW_MS = 15 * 60 * 1000;
-const RATE_MAX = 5;
-const ipHits = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const prev = (ipHits.get(ip) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
-  if (prev.length >= RATE_MAX) {
-    ipHits.set(ip, prev);
-    return true;
-  }
-  prev.push(now);
-  ipHits.set(ip, prev);
-  return false;
-}
+const RATE_MAX_PER_IP = 5;
+const RATE_MAX_GLOBAL = 15;
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
+  const ip = getClientIp(req);
 
   let body: Record<string, unknown>;
   try {
@@ -33,7 +22,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, id: 0 });
   }
 
-  if (isRateLimited(ip)) {
+  if (checkRateLimit({ bucket: "tournaments", ip, windowMs: RATE_WINDOW_MS, maxPerIp: RATE_MAX_PER_IP, maxGlobal: RATE_MAX_GLOBAL })) {
     return NextResponse.json({ error: "Too many submissions. Please wait a few minutes." }, { status: 429 });
   }
 
