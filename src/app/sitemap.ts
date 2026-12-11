@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getDb } from "@/lib/db";
+import { PNW_VENUES } from "@/lib/venues";
 
 export const dynamic = "force-dynamic";
 
@@ -9,12 +10,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
+    { url: `${BASE}/matchday`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
     { url: `${BASE}/leagues`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
     { url: `${BASE}/tryouts`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: `${BASE}/tryouts/compare`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE}/tryouts/guide`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${BASE}/venues`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    ...PNW_VENUES.map((v) => ({
+      url: `${BASE}/venues/${v.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: v.slug === "starfire" ? 0.9 : 0.85,
+    })),
     { url: `${BASE}/tournaments`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${BASE}/venues/starfire`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/programs`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
     { url: `${BASE}/sponsors`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/status`, lastModified: now, changeFrequency: "daily", priority: 0.5 },

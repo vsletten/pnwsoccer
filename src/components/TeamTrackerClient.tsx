@@ -19,9 +19,10 @@ import {
 } from "lucide-react";
 import type { EnrichedMatch } from "@/lib/queries";
 import type { TeamWithClub, WhatsAtStakeScenario } from "@/lib/standings";
-import { googleMapsUrl } from "@/lib/venues";
+import { googleMapsUrl, lookupVenueGuide } from "@/lib/venues";
 import { ClubBadge } from "./ClubBadge";
 import { FormPills, LeaguePill } from "./LeaguePill";
+import { MatchShareButtons } from "./MatchShareButtons";
 import { getStoredWatchlist, toggleWatchlistTeam } from "./Navbar";
 
 interface WeatherInfo {
@@ -31,6 +32,16 @@ interface WeatherInfo {
   tempLowF?: number;
   rainChance?: number;
   windMph?: number;
+  aqi?: number | null;
+  aqiLabel?: string | null;
+}
+
+interface CommonOpponentRow {
+  oppId: number;
+  oppName: string;
+  oppSlug: string | null;
+  homeResults: Array<{ outcome: string; score: string; date: string | null }>;
+  awayResults: Array<{ outcome: string; score: string; date: string | null }>;
 }
 
 interface TeamTrackerClientProps {
@@ -70,6 +81,8 @@ export function TeamTrackerClient({
   const [tab, setTab] = useState<"upcoming" | "previous" | "all">(upcoming.length > 0 ? "upcoming" : "previous");
   const [previewMatch, setPreviewMatch] = useState<EnrichedMatch | null>(null);
   const [weather, setWeather] = useState<WeatherInfo | null>(null);
+  const [commonOpps, setCommonOpps] = useState<CommonOpponentRow[]>([]);
+  const [loadingCommon, setLoadingCommon] = useState(false);
 
   const standingsById = useMemo(() => {
     const map = new Map<number, TeamWithClub>();
@@ -91,6 +104,32 @@ export function TeamTrackerClient({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+  }, [previewMatch]);
+
+  useEffect(() => {
+    if (!previewMatch?.home_team_id || !previewMatch?.away_team_id) {
+      setCommonOpps([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingCommon(true);
+    fetch(`/api/common-opponents?homeId=${previewMatch.home_team_id}&awayId=${previewMatch.away_team_id}`)
+      .then((r) => (r.ok ? r.json() : { common: [] }))
+      .then((data) => {
+        if (!cancelled) {
+          setCommonOpps(Array.isArray(data.common) ? data.common : []);
+          setLoadingCommon(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCommonOpps([]);
+          setLoadingCommon(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [previewMatch]);
 
   useEffect(() => {
@@ -186,7 +225,7 @@ export function TeamTrackerClient({
             </div>
 
             {weather?.available && (
-              <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs text-slate-200">
+              <div className="inline-flex flex-wrap items-center gap-2.5 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs text-slate-200">
                 <CloudRain className="w-3.5 h-3.5 text-cyan-400" />
                 <span>
                   {weather.condition} · <strong>{weather.tempHighF}°/{weather.tempLowF}°F</strong>
@@ -195,6 +234,19 @@ export function TeamTrackerClient({
                 <span className="hidden sm:inline-flex items-center gap-1 text-slate-400">
                   <Wind className="w-3 h-3" /> {weather.windMph} mph
                 </span>
+                {weather.aqi != null && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                      weather.aqi <= 50
+                        ? "bg-emerald-500/15 text-emerald-300"
+                        : weather.aqi <= 100
+                          ? "bg-amber-500/15 text-amber-200"
+                          : "bg-rose-500/20 text-rose-200"
+                    }`}
+                  >
+                    AQI {weather.aqi}
+                  </span>
+                )}
               </div>
             )}
           </div>
@@ -258,28 +310,56 @@ export function TeamTrackerClient({
             </div>
           </div>
 
-          {/* Venue Google Maps bar */}
-          {(nextMatch.venue_name || nextMatch.field_name) && (
-            <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-              <div className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>
-                  {nextMatch.venue_name}
-                  {nextMatch.field_name ? ` · ${nextMatch.field_name}` : ""}
-                </span>
-              </div>
-              {googleMapsUrl(nextMatch.venue_name, nextMatch.field_name, nextMatch.venue_address) && (
-                <a
-                  href={googleMapsUrl(nextMatch.venue_name, nextMatch.field_name, nextMatch.venue_address)!}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-cyan-400 hover:text-cyan-300 font-semibold inline-flex items-center gap-1"
-                >
-                  Open in Google Maps <ExternalLink className="w-3 h-3" />
-                </a>
+          {/* Venue Google Maps + Share Bar */}
+          <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
+            <div className="flex flex-wrap items-center gap-3 min-w-0">
+              {(nextMatch.venue_name || nextMatch.field_name) && (
+                <>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span className="truncate">
+                      {nextMatch.venue_name}
+                      {nextMatch.field_name ? ` · ${nextMatch.field_name}` : ""}
+                    </span>
+                  </div>
+                  {(() => {
+                    const vg = lookupVenueGuide(nextMatch.venue_name);
+                    return vg ? (
+                      <Link
+                        href={`/venues/${vg.slug}`}
+                        className="text-emerald-300 hover:underline font-semibold shrink-0"
+                      >
+                        Field Guide →
+                      </Link>
+                    ) : null;
+                  })()}
+                  {googleMapsUrl(nextMatch.venue_name, nextMatch.field_name, nextMatch.venue_address) && (
+                    <a
+                      href={googleMapsUrl(nextMatch.venue_name, nextMatch.field_name, nextMatch.venue_address)!}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-cyan-400 hover:text-cyan-300 font-semibold inline-flex items-center gap-1 shrink-0"
+                    >
+                      Maps <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                </>
               )}
             </div>
-          )}
+
+            <MatchShareButtons
+              match={nextMatch}
+              focusTeamSlug={team.slug}
+              weather={weather}
+              stakesSummary={
+                whatsAtStake.length > 0
+                  ? whatsAtStake
+                      .map((s) => `${s.outcome}: #${s.projectedRank} (${s.projectedPpm.toFixed(2)} PPM)`)
+                      .join(" | ")
+                  : null
+              }
+            />
+          </div>
 
           {/* Expandable What's at Stake Simulator */}
           {whatsAtStake.length > 0 && (
@@ -680,24 +760,109 @@ export function TeamTrackerClient({
               </p>
             )}
 
+            {/* Common Opponents Scout */}
+            {!loadingCommon && commonOpps.length > 0 && (
+              <div className="mt-4 pt-3 border-t border-slate-800 space-y-2">
+                <div className="text-[10px] uppercase tracking-wider font-bold text-cyan-300">
+                  Common Opponents This Season ({commonOpps.length})
+                </div>
+                <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-[11px] tabular-nums">
+                  {commonOpps.map((co) => (
+                    <div
+                      key={co.oppId}
+                      className="grid grid-cols-[1fr_minmax(120px,auto)_1fr] items-center gap-2 rounded-lg bg-slate-900/75 border border-slate-800 px-2.5 py-1.5"
+                    >
+                      <div className="flex flex-wrap gap-1">
+                        {co.homeResults.map((r, i) => (
+                          <span
+                            key={i}
+                            className={`px-1.5 py-0.5 rounded font-bold ${
+                              r.outcome === "W"
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : r.outcome === "L"
+                                  ? "bg-rose-500/20 text-rose-300"
+                                  : "bg-amber-500/20 text-amber-200"
+                            }`}
+                          >
+                            {r.outcome} {r.score}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="text-center text-slate-300 font-semibold truncate">
+                        {co.oppSlug ? (
+                          <Link
+                            href={`/teams/${co.oppSlug}`}
+                            onClick={() => setPreviewMatch(null)}
+                            className="hover:text-emerald-300"
+                          >
+                            {co.oppName}
+                          </Link>
+                        ) : (
+                          co.oppName
+                        )}
+                      </div>
+                      <div className="flex flex-wrap justify-end gap-1">
+                        {co.awayResults.map((r, i) => (
+                          <span
+                            key={i}
+                            className={`px-1.5 py-0.5 rounded font-bold ${
+                              r.outcome === "W"
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : r.outcome === "L"
+                                  ? "bg-rose-500/20 text-rose-300"
+                                  : "bg-amber-500/20 text-amber-200"
+                            }`}
+                          >
+                            {r.outcome} {r.score}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {(previewMatch.venue_name || previewMatch.field_name) && (
-              <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
+              <div className="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
                 <span className="truncate">
                   {previewMatch.venue_name}
                   {previewMatch.field_name ? ` · ${previewMatch.field_name}` : ""}
                 </span>
-                {googleMapsUrl(previewMatch.venue_name, previewMatch.field_name, previewMatch.venue_address) && (
-                  <a
-                    href={googleMapsUrl(previewMatch.venue_name, previewMatch.field_name, previewMatch.venue_address)!}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-cyan-400 hover:underline font-semibold shrink-0 ml-2"
-                  >
-                    Directions ↗
-                  </a>
-                )}
+                <div className="flex items-center gap-3 shrink-0">
+                  {(() => {
+                    const vg = lookupVenueGuide(previewMatch.venue_name);
+                    return vg ? (
+                      <Link
+                        href={`/venues/${vg.slug}`}
+                        onClick={() => setPreviewMatch(null)}
+                        className="text-emerald-300 hover:underline font-semibold"
+                      >
+                        Field Guide →
+                      </Link>
+                    ) : null;
+                  })()}
+                  {googleMapsUrl(previewMatch.venue_name, previewMatch.field_name, previewMatch.venue_address) && (
+                    <a
+                      href={googleMapsUrl(previewMatch.venue_name, previewMatch.field_name, previewMatch.venue_address)!}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-cyan-400 hover:underline font-semibold"
+                    >
+                      Directions ↗
+                    </a>
+                  )}
+                </div>
               </div>
             )}
+
+            {/* Share Blurb + Matchday Card Actions */}
+            <div className="mt-4 pt-3 border-t border-slate-800">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-2">
+                Share with Team Chat (TeamSnap / PlayMetrics / WhatsApp)
+              </div>
+              <MatchShareButtons match={previewMatch} focusTeamSlug={team.slug} />
+            </div>
           </div>
         </div>
       )}

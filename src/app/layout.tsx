@@ -78,6 +78,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4 shrink-0">
+              <Link href="/matchday" className="text-emerald-300 hover:text-emerald-200 font-semibold transition">
+                Matchday Hub
+              </Link>
+              <span>·</span>
+              <Link href="/venues" className="text-amber-300/90 hover:text-amber-200 font-semibold transition">
+                Venue Guides
+              </Link>
+              <span>·</span>
               <Link href="/tryouts" className="text-emerald-300 hover:text-emerald-200 font-semibold transition">
                 Tryout Hub
               </Link>
@@ -94,12 +102,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 Tournaments
               </Link>
               <span>·</span>
-              <Link href="/venues/starfire" className="text-amber-300/90 hover:text-amber-200 font-semibold transition">
-                Starfire Hub
-              </Link>
-              <span>·</span>
-              <Link href="/programs" className="text-violet-300/90 hover:text-violet-200 font-semibold transition">
-                Elite Pathways
+              <Link href="/status" className="text-slate-300 hover:text-white transition">
+                Data &amp; Sync
               </Link>
               <span>·</span>
               <Link href="/sponsors" className="text-emerald-400/90 hover:text-emerald-300 font-semibold transition">

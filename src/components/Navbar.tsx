@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Shield, Trophy, Heart, Activity, Compass, MessageSquarePlus, CalendarDays, Layers, ClipboardCheck } from "lucide-react";
+import { Shield, Trophy, Heart, Compass, MessageSquarePlus, CalendarDays, Layers, ClipboardCheck, Flame, MapPin } from "lucide-react";
 import { FeedbackModal } from "./FeedbackModal";
 
 const WATCHLIST_KEY = "wa-soccer-watchlist-v1";
@@ -97,12 +97,13 @@ export function Navbar() {
 
   const links = [
     { href: "/", label: "Clubs", icon: Compass },
+    { href: "/matchday", label: "Matchday", icon: Flame },
     { href: "/leagues", label: "Leagues", icon: Trophy },
     { href: "/tryouts", label: "Tryouts", icon: ClipboardCheck },
+    { href: "/venues", label: "Venues", icon: MapPin },
     { href: "/tournaments", label: "Tournaments", icon: CalendarDays },
     { href: "/programs", label: "Pathways", icon: Layers },
     { href: "/my-teams", label: "My Family", icon: Heart, badge: pinnedCount },
-    { href: "/status", label: "Sync", xlLabel: "Data & Sync", icon: Activity },
   ];
 
   return (
@@ -133,6 +134,8 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-label={item.label}
+                title={item.label}
                 className={`relative flex items-center gap-1.5 px-2 xl:px-2.5 py-2 rounded-lg text-xs lg:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
@@ -140,14 +143,7 @@ export function Navbar() {
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                {"xlLabel" in item && item.xlLabel ? (
-                  <>
-                    <span className="hidden md:inline 2xl:hidden whitespace-nowrap">{item.label}</span>
-                    <span className="hidden 2xl:inline whitespace-nowrap">{item.xlLabel}</span>
-                  </>
-                ) : (
-                  <span className="hidden md:inline whitespace-nowrap">{item.label}</span>
-                )}
+                <span className="hidden lg:inline whitespace-nowrap">{item.label}</span>
                 {item.badge !== undefined && item.badge > 0 && (
                   <span className="ml-0.5 px-1.5 py-0.2 rounded-full text-[11px] font-bold bg-emerald-500 text-slate-950 tabular-nums">
                     {item.badge}

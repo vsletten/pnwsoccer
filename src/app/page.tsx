@@ -1,14 +1,16 @@
 import Link from "next/link";
-import { MapPin, Calendar, Activity, Trophy, Compass, Scale, ClipboardCheck } from "lucide-react";
+import { MapPin, Calendar, Activity, Trophy, Compass, Scale, ClipboardCheck, Flame } from "lucide-react";
 import {
   getAllLeagues,
   getClubDirectory,
   getFeaturedUpcomingMatches,
   getRecentWaResults,
 } from "@/lib/queries";
+import { lookupVenueGuide } from "@/lib/venues";
 import { ClubPicker } from "@/components/ClubPicker";
 import { ClubBadge } from "@/components/ClubBadge";
 import { LeaguePill } from "@/components/LeaguePill";
+import { MatchShareButtons } from "@/components/MatchShareButtons";
 
 export const dynamic = "force-dynamic";
 
@@ -191,52 +193,67 @@ export default function HomePage() {
                 <Calendar className="w-5 h-5 text-cyan-400" />
                 UPCOMING WA FIXTURES
               </h2>
-              <Link href="/leagues" className="text-xs font-semibold text-emerald-400 hover:underline">
-                Browse Divisions →
-              </Link>
+              <div className="flex items-center gap-3 text-xs font-semibold">
+                <Link href="/matchday" className="text-emerald-400 hover:underline inline-flex items-center gap-1">
+                  <Flame className="w-3.5 h-3.5" /> Full Weekend Hub →
+                </Link>
+              </div>
             </div>
             <div className="space-y-2.5">
-              {upcoming.map((m) => (
-                <div
-                  key={m.id}
-                  className="rounded-xl bg-slate-900/75 border border-slate-800 hover:border-cyan-500/35 p-3.5 transition"
-                >
-                  <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
-                    <span className="font-semibold text-cyan-300">
-                      {formatShortDate(m.local_date)}
-                      {m.local_time ? ` · ${m.local_time}` : ""}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-[11px] text-slate-400 truncate max-w-[140px]">{m.division_name}</span>
-                      <LeaguePill slug={m.league_slug} label={m.league_short_name} compact />
+              {upcoming.map((m) => {
+                const vg = lookupVenueGuide(m.venue_name);
+                return (
+                  <div
+                    key={m.id}
+                    className="rounded-xl bg-slate-900/75 border border-slate-800 hover:border-cyan-500/35 p-3.5 transition"
+                  >
+                    <div className="flex items-center justify-between text-xs text-slate-400 mb-2">
+                      <span className="font-semibold text-cyan-300">
+                        {formatShortDate(m.local_date)}
+                        {m.local_time ? ` · ${m.local_time}` : ""}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[11px] text-slate-400 truncate max-w-[140px]">{m.division_name}</span>
+                        <LeaguePill slug={m.league_slug} label={m.league_short_name} compact />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm">
+                      <Link
+                        href={m.home_team_slug ? `/teams/${m.home_team_slug}` : "#"}
+                        className="flex items-center gap-2 min-w-0 hover:text-emerald-300 transition"
+                      >
+                        <ClubBadge name={m.home_team_name} logoUrl={m.home_club_logo} primaryColor={m.home_club_color} size="xs" />
+                        <span className="font-semibold text-white truncate">{m.home_team_name}</span>
+                      </Link>
+                      <span className="text-xs font-bold text-slate-500 px-1">vs</span>
+                      <Link
+                        href={m.away_team_slug ? `/teams/${m.away_team_slug}` : "#"}
+                        className="flex items-center justify-end gap-2 min-w-0 hover:text-emerald-300 transition text-right"
+                      >
+                        <span className="font-semibold text-white truncate">{m.away_team_name}</span>
+                        <ClubBadge name={m.away_team_name} logoUrl={m.away_club_logo} primaryColor={m.away_club_color} size="xs" />
+                      </Link>
+                    </div>
+                    <div className="mt-2 pt-1.5 border-t border-slate-800/70 text-[11px] text-slate-400 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1 min-w-0 truncate">
+                        <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
+                        {vg ? (
+                          <Link href={`/venues/${vg.slug}`} className="text-emerald-300 hover:underline font-semibold truncate">
+                            {vg.shortName}
+                            {m.field_name ? ` · ${m.field_name}` : ""}
+                          </Link>
+                        ) : (
+                          <span className="truncate">
+                            {m.venue_name || "Venue TBD"}
+                            {m.field_name ? ` · ${m.field_name}` : ""}
+                          </span>
+                        )}
+                      </div>
+                      <MatchShareButtons match={m} compact />
                     </div>
                   </div>
-                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm">
-                    <Link
-                      href={m.home_team_slug ? `/teams/${m.home_team_slug}` : "#"}
-                      className="flex items-center gap-2 min-w-0 hover:text-emerald-300 transition"
-                    >
-                      <ClubBadge name={m.home_team_name} logoUrl={m.home_club_logo} primaryColor={m.home_club_color} size="xs" />
-                      <span className="font-semibold text-white truncate">{m.home_team_name}</span>
-                    </Link>
-                    <span className="text-xs font-bold text-slate-500 px-1">vs</span>
-                    <Link
-                      href={m.away_team_slug ? `/teams/${m.away_team_slug}` : "#"}
-                      className="flex items-center justify-end gap-2 min-w-0 hover:text-emerald-300 transition text-right"
-                    >
-                      <span className="font-semibold text-white truncate">{m.away_team_name}</span>
-                      <ClubBadge name={m.away_team_name} logoUrl={m.away_club_logo} primaryColor={m.away_club_color} size="xs" />
-                    </Link>
-                  </div>
-                  {m.venue_name && (
-                    <div className="mt-2 pt-1.5 border-t border-slate-800/70 text-[11px] text-slate-400 flex items-center gap-1 truncate">
-                      <MapPin className="w-3 h-3 text-slate-500 shrink-0" />
-                      {m.venue_name}
-                      {m.field_name ? ` · ${m.field_name}` : ""}
-                    </div>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
 
@@ -281,6 +298,21 @@ export default function HomePage() {
                       <span className="font-semibold text-white truncate">{m.away_team_name}</span>
                       <ClubBadge name={m.away_team_name} logoUrl={m.away_club_logo} primaryColor={m.away_club_color} size="xs" />
                     </Link>
+                  </div>
+                  <div className="mt-2 pt-1.5 border-t border-slate-800/70 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                    {(() => {
+                      const vg = lookupVenueGuide(m.venue_name);
+                      return vg ? (
+                        <Link href={`/venues/${vg.slug}`} className="text-emerald-300 hover:underline font-semibold truncate">
+                          {vg.shortName}
+                        </Link>
+                      ) : (
+                        <Link href="/venues" className="text-slate-400 hover:text-cyan-300 truncate">
+                          {m.venue_name || "PNW Field Guide"}
+                        </Link>
+                      );
+                    })()}
+                    <MatchShareButtons match={m} compact />
                   </div>
                 </div>
               ))}

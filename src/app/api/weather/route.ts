@@ -67,6 +67,36 @@ export async function GET(req: Request) {
     if (!daily?.time?.length) return NextResponse.json({ available: false });
 
     const code = Number(daily.weather_code[0] ?? 0);
+
+    // Optional PNW Air Quality (US AQI) via Open-Meteo Air Quality API for dates within 4 days
+    let aqi: number | null = null;
+    let aqiLabel: string | null = null;
+    if (diffDays >= -1 && diffDays <= 4) {
+      try {
+        const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&hourly=us_aqi&timezone=America%2FLos_Angeles&start_date=${date}&end_date=${date}`;
+        const aqiRes = await fetch(aqiUrl, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3000) });
+        if (aqiRes.ok) {
+          const aqiData = await aqiRes.json();
+          const vals: number[] = Array.isArray(aqiData?.hourly?.us_aqi)
+            ? aqiData.hourly.us_aqi.filter((v: unknown) => typeof v === "number" && Number.isFinite(v))
+            : [];
+          if (vals.length > 0) {
+            aqi = Math.round(Math.max(...vals));
+            aqiLabel =
+              aqi <= 50
+                ? "Good"
+                : aqi <= 100
+                  ? "Moderate"
+                  : aqi <= 150
+                    ? "USG (Smoke Watch)"
+                    : "Unhealthy";
+          }
+        }
+      } catch {
+        // fail silently; weather still returns cleanly
+      }
+    }
+
     return NextResponse.json({
       available: true,
       date,
@@ -75,6 +105,8 @@ export async function GET(req: Request) {
       tempLowF: Math.round(daily.temperature_2m_min[0]),
       rainChance: Math.round(daily.precipitation_probability_max[0] ?? 0),
       windMph: Math.round(daily.wind_speed_10m_max[0] ?? 0),
+      aqi,
+      aqiLabel,
     });
   } catch {
     return NextResponse.json({ available: false });

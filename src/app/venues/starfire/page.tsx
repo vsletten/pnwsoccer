@@ -79,9 +79,13 @@ export default function StarfireVenuePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(starfireJsonLd) }}
       />
-      <div className="flex items-center gap-3 text-xs font-semibold">
-        <Link href="/tournaments" className="text-slate-400 hover:text-emerald-300 inline-flex items-center gap-1">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to PNW Tournaments
+      <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
+        <Link href="/venues" className="text-slate-400 hover:text-emerald-300 inline-flex items-center gap-1">
+          <ArrowLeft className="w-3.5 h-3.5" /> All PNW Soccer Venues
+        </Link>
+        <span className="text-slate-700">·</span>
+        <Link href="/tournaments" className="text-slate-400 hover:text-cyan-300 inline-flex items-center gap-1">
+          PNW Tournaments
         </Link>
       </div>
 
