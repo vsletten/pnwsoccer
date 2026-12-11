@@ -185,9 +185,14 @@ export default function ProgramsPage() {
               A quick cheat-sheet for families navigating club leagues alongside supplemental state selection programs.
             </p>
           </div>
-          <Link href="/leagues" className="text-xs font-semibold text-emerald-400 hover:underline inline-flex items-center gap-1">
-            Explore Live League Standings <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/tryouts" className="text-xs font-semibold text-cyan-300 hover:underline inline-flex items-center gap-1">
+              WA Tryout Hub &amp; Club Compare <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <Link href="/leagues" className="text-xs font-semibold text-emerald-400 hover:underline inline-flex items-center gap-1">
+              Explore Live League Standings <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         <div className="space-y-4">

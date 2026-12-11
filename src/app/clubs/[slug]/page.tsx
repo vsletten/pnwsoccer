@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, Globe, Calendar, Trophy } from "lucide-react";
+import { ArrowLeft, MapPin, Globe, Calendar, Trophy, Scale, ClipboardCheck } from "lucide-react";
 import { getClubDetail } from "@/lib/queries";
 import { ClubBadge } from "@/components/ClubBadge";
 import { LeaguePill } from "@/components/LeaguePill";
@@ -122,9 +122,25 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-cyan-400 hover:underline"
                   >
-                    <Globe className="w-3.5 h-3.5" /> Official Club Site ↗
+                    <Globe className="w-3.5 h-3.5" /> Official Club Site &amp; Coach Bios ↗
                   </a>
                 )}
+                {club.is_wa ? (
+                  <>
+                    <Link
+                      href={`/tryouts/compare?clubs=${club.slug}`}
+                      className="inline-flex items-center gap-1 text-emerald-300 hover:underline font-semibold"
+                    >
+                      <Scale className="w-3.5 h-3.5" /> Compare Club
+                    </Link>
+                    <Link
+                      href="/tryouts"
+                      className="inline-flex items-center gap-1 text-violet-300 hover:underline font-semibold"
+                    >
+                      <ClipboardCheck className="w-3.5 h-3.5" /> Tryout Hub
+                    </Link>
+                  </>
+                ) : null}
               </div>
             </div>
           </div>

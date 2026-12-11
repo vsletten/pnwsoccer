@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Shield, Trophy, Heart, Activity, Compass, MessageSquarePlus, CalendarDays, Layers } from "lucide-react";
+import { Shield, Trophy, Heart, Activity, Compass, MessageSquarePlus, CalendarDays, Layers, ClipboardCheck } from "lucide-react";
 import { FeedbackModal } from "./FeedbackModal";
 
 const WATCHLIST_KEY = "wa-soccer-watchlist-v1";
@@ -98,6 +98,7 @@ export function Navbar() {
   const links = [
     { href: "/", label: "Clubs", icon: Compass },
     { href: "/leagues", label: "Leagues", icon: Trophy },
+    { href: "/tryouts", label: "Tryouts", icon: ClipboardCheck },
     { href: "/tournaments", label: "Tournaments", icon: CalendarDays },
     { href: "/programs", label: "Pathways", icon: Layers },
     { href: "/my-teams", label: "My Family", icon: Heart, badge: pinnedCount },
@@ -106,7 +107,7 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#060d18]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#060d18]/85 backdrop-blur-xl print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 p-[1.5px] shadow-lg shadow-emerald-500/20">
@@ -118,13 +119,13 @@ export function Navbar() {
             <div className="font-display italic font-extrabold text-xl tracking-wide text-white">
               PNW <span className="text-emerald-400">SOCCER</span>
             </div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5 hidden lg:block">
+            <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-0.5 hidden 2xl:block">
               pnwsoccer.ai · MLS NEXT · ECNL · RCL · WPL
             </div>
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <nav className="flex items-center gap-0.5 sm:gap-1 shrink-0">
           {links.map((item) => {
             const Icon = item.icon;
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -132,7 +133,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex items-center gap-1.5 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`relative flex items-center gap-1.5 px-2 xl:px-2.5 py-2 rounded-lg text-xs lg:text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors ${
                   active
                     ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
                     : "text-slate-300 hover:text-white hover:bg-slate-800/60 border border-transparent"
@@ -141,8 +142,8 @@ export function Navbar() {
                 <Icon className="w-4 h-4 shrink-0" />
                 {"xlLabel" in item && item.xlLabel ? (
                   <>
-                    <span className="hidden md:inline xl:hidden whitespace-nowrap">{item.label}</span>
-                    <span className="hidden xl:inline whitespace-nowrap">{item.xlLabel}</span>
+                    <span className="hidden md:inline 2xl:hidden whitespace-nowrap">{item.label}</span>
+                    <span className="hidden 2xl:inline whitespace-nowrap">{item.xlLabel}</span>
                   </>
                 ) : (
                   <span className="hidden md:inline whitespace-nowrap">{item.label}</span>
@@ -158,7 +159,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setFeedbackOpen(true)}
-            className="ml-1 flex items-center gap-1.5 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-semibold whitespace-nowrap shrink-0 bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 hover:bg-cyan-500/25 hover:text-cyan-200 transition-colors cursor-pointer"
+            className="ml-1 flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs lg:text-[13px] font-semibold whitespace-nowrap shrink-0 bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 hover:bg-cyan-500/25 hover:text-cyan-200 transition-colors cursor-pointer"
             title="Submit Beta Feedback"
           >
             <MessageSquarePlus className="w-4 h-4 shrink-0" />

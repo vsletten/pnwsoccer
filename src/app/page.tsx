@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Calendar, Activity, Trophy } from "lucide-react";
+import { MapPin, Calendar, Activity, Trophy, Compass, Scale, ClipboardCheck } from "lucide-react";
 import {
   getAllLeagues,
   getClubDirectory,
@@ -138,6 +138,48 @@ export default function HomePage() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        {/* Tryout Hub, Club Comparison & Parent Guide Feature Strip */}
+        <section className="glass-panel rounded-2xl p-4 sm:p-5 border-emerald-500/30 relative overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400" />
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1 max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                <Compass className="w-3.5 h-3.5" /> Planning for Tryouts or Comparing WA Clubs?
+              </div>
+              <h2 className="font-display italic font-extrabold text-2xl sm:text-3xl text-white leading-tight">
+                TRYOUT HUB, CLUB COMPARE &amp; PARENT DECISION GUIDE
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-300">
+                Check your player&rsquo;s Aug 1–Jul 31 age group, compare up to 4 WA clubs side-by-side with live
+                multi-league ladders and commute distance, or build a preference-based question checklist.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <Link
+                href="/tryouts"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition"
+              >
+                <Compass className="w-4 h-4" />
+                Tryout Hub
+              </Link>
+              <Link
+                href="/tryouts/compare"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/35 hover:bg-cyan-500/25 transition"
+              >
+                <Scale className="w-4 h-4" />
+                Compare Clubs
+              </Link>
+              <Link
+                href="/tryouts/guide"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-500/15 text-violet-200 border border-violet-400/35 hover:bg-violet-500/25 transition"
+              >
+                <ClipboardCheck className="w-4 h-4" />
+                Parent Guide
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* Club Picker */}
         <ClubPicker clubs={clubs} />
 

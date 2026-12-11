@@ -355,6 +355,22 @@ function initSchema(db: DatabaseSyncType) {
       email_status TEXT NOT NULL DEFAULT 'pending'
     );
 
+    CREATE TABLE IF NOT EXISTS tryout_submissions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      created_at TEXT NOT NULL,
+      club_name TEXT NOT NULL,
+      club_slug TEXT,
+      tryout_dates TEXT,
+      tryout_location TEXT,
+      fee_summary TEXT,
+      tryout_url TEXT,
+      coaches_url TEXT,
+      contact_email TEXT,
+      notes TEXT,
+      amx_task TEXT,
+      email_status TEXT NOT NULL DEFAULT 'pending'
+    );
+
     CREATE INDEX IF NOT EXISTS idx_tournaments_dates ON tournaments(start_date, end_date);
     CREATE INDEX IF NOT EXISTS idx_tournaments_starfire ON tournaments(is_starfire, start_date);
 

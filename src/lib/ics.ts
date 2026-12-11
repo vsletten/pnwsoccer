@@ -180,3 +180,56 @@ export function buildTournamentIcs(t: IcsTournament): string {
   ];
   return lines.join("\r\n") + "\r\n";
 }
+
+export interface IcsTryout {
+  clubSlug: string;
+  clubName: string;
+  windowLabel: string;
+  startDate: string;
+  endDate: string;
+  location: string;
+  tryoutFee: string;
+  officialUrl: string;
+  notes: string;
+}
+
+export function buildTryoutIcs(tryout: IcsTryout): string {
+  const nowStamp = formatUtcTimestamp(new Date());
+  const startYmd = tryout.startDate.replace(/-/g, "").slice(0, 8);
+  const endObj = new Date(`${tryout.endDate}T12:00:00Z`);
+  endObj.setUTCDate(endObj.getUTCDate() + 1);
+  const endYmd = endObj.toISOString().slice(0, 10).replace(/-/g, "");
+
+  const summary = `${tryout.clubName} — Tryout Window Reminder`;
+  const descLines = [
+    `Club: ${tryout.clubName}`,
+    `Tryout Window: ${tryout.windowLabel}`,
+    `Tryout Fee: ${tryout.tryoutFee}`,
+    tryout.notes,
+    `Official Tryouts Page: ${tryout.officialUrl}`,
+    "Verify exact age-group session times and pre-registration deadlines on the club's official site.",
+    "Source: pnwsoccer.ai/tryouts",
+  ].filter(Boolean);
+
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//PNW Soccer//pnwsoccer.ai Youth Soccer Tryouts//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    `X-WR-CALNAME:${escapeIcs(summary)}`,
+    "X-WR-TIMEZONE:America/Los_Angeles",
+    "BEGIN:VEVENT",
+    `UID:pnwsoccer-tryout-${tryout.clubSlug}-${startYmd}@pnwsoccer.ai`,
+    `DTSTAMP:${nowStamp}`,
+    `DTSTART;VALUE=DATE:${startYmd}`,
+    `DTEND;VALUE=DATE:${endYmd}`,
+    `SUMMARY:${escapeIcs(summary)}`,
+    `LOCATION:${escapeIcs(tryout.location)}`,
+    `DESCRIPTION:${escapeIcs(descLines.join("\n"))}`,
+    `URL:${tryout.officialUrl}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  return lines.join("\r\n") + "\r\n";
+}

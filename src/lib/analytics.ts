@@ -60,6 +60,9 @@ export function classifyPath(pathname: string): { pathGroup: string; clubSlug: s
   }
   if (clean.startsWith("/teams/")) return { pathGroup: "team", clubSlug: "" };
   if (clean.startsWith("/leagues")) return { pathGroup: "leagues", clubSlug: "" };
+  if (clean.startsWith("/tryouts/compare")) return { pathGroup: "tryouts-compare", clubSlug: "" };
+  if (clean.startsWith("/tryouts/guide")) return { pathGroup: "tryouts-guide", clubSlug: "" };
+  if (clean.startsWith("/tryouts")) return { pathGroup: "tryouts", clubSlug: "" };
   if (clean.startsWith("/tournaments")) return { pathGroup: "tournaments", clubSlug: "" };
   if (clean.startsWith("/venues")) return { pathGroup: "venues", clubSlug: "" };
   if (clean.startsWith("/programs")) return { pathGroup: "programs", clubSlug: "" };

@@ -10,6 +10,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [
     { url: `${BASE}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
     { url: `${BASE}/leagues`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
+    { url: `${BASE}/tryouts`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
+    { url: `${BASE}/tryouts/compare`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${BASE}/tryouts/guide`, lastModified: now, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE}/tournaments`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE}/venues/starfire`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/programs`, lastModified: now, changeFrequency: "monthly", priority: 0.85 },
