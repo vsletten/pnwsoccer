@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { MapPin, Sparkles, ShieldCheck, BarChart3, ExternalLink } from "lucide-react";
+import { MapPin, Sparkles, ShieldCheck, BarChart3, ExternalLink, Layers, CheckCircle2, ArrowDownRight } from "lucide-react";
 import { getAllLeagues, getClubDirectory } from "@/lib/queries";
-import { getAudienceSummary } from "@/lib/analytics";
 import { SponsorInquiryForm } from "@/components/SponsorInquiryForm";
 
 export const dynamic = "force-dynamic";
@@ -9,14 +8,13 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Local Community Sponsorships",
   description:
-    "Sponsor Pacific Northwest youth soccer families across Washington clubs & matchdays with clean, regional, cookie-free sponsorships on pnwsoccer.ai.",
+    "Sponsor Pacific Northwest youth soccer & basketball families on pnwsoccer.ai and pnwhoops.ai — $149/mo founding dual-site bundle, one sponsor per category, month-to-month.",
   alternates: { canonical: "/sponsors" },
 };
 
 export default function SponsorsPage() {
   const leagues = getAllLeagues();
   const clubs = getClubDirectory();
-  const audience = getAudienceSummary();
 
   const waClubs = clubs.filter((c) => c.is_wa);
   const totalTeams = leagues.reduce((s, l) => s + l.team_count, 0);
@@ -78,14 +76,92 @@ export default function SponsorsPage() {
               Tracked Fixtures
             </div>
           </div>
-          <div className="glass-panel rounded-2xl p-4 text-center">
-            <div className="font-display italic font-extrabold text-3xl text-amber-300 tabular-nums">
-              {audience.views30d > 0 ? audience.views30d.toLocaleString() : "Beta"}
-            </div>
+          <div className="glass-panel rounded-2xl p-4 text-center border-emerald-500/30">
+            <div className="font-display italic font-extrabold text-3xl text-amber-300 tabular-nums">$149/mo</div>
             <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mt-0.5">
-              {audience.views30d > 0 ? "30-Day Pageviews" : "Launch Beta Open"}
+              Founding Dual-Site Rate
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Founding Dual-Sport Bundle */}
+      <section className="glass-panel rounded-3xl p-6 sm:p-8 border-emerald-500/35 relative overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400" />
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-800/80">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
+              <Layers className="w-3.5 h-3.5" />
+              Founding Partner Offer · Both Sites Included
+            </div>
+            <h2 className="font-display italic font-extrabold text-3xl sm:text-4xl text-white leading-tight">
+              FOUNDING DUAL-SPORT BUNDLE
+            </h2>
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              Reach Pacific Northwest youth sports households year-round on{" "}
+              <strong className="text-white">pnwsoccer.ai</strong> and{" "}
+              <strong className="text-white">pnwhoops.ai</strong> with one simple flat monthly rate.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0 rounded-2xl bg-slate-950/75 border border-emerald-500/30 px-5 py-4">
+            <div className="lg:text-right">
+              <div className="flex items-baseline lg:justify-end gap-1">
+                <span className="font-display italic font-extrabold text-4xl sm:text-5xl text-emerald-400 tabular-nums">
+                  $149
+                </span>
+                <span className="text-sm font-semibold text-slate-400">/month</span>
+              </div>
+              <div className="text-xs text-slate-300 mt-0.5">
+                Both sites · Month-to-month · 12-mo rate lock
+              </div>
+            </div>
+            <a
+              href="#inquire"
+              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20"
+            >
+              Claim Your Category <ArrowDownRight className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-6">
+          {[
+            {
+              title: "Both Sites Included",
+              body: "Native sponsor placements across pnwsoccer.ai and pnwhoops.ai in your target region.",
+            },
+            {
+              title: "One Sponsor Per Category",
+              body: "Category exclusivity in your zone — you won’t share space with a direct local competitor.",
+            },
+            {
+              title: "Month-to-Month · Cancel Anytime",
+              body: "Simple monthly billing with zero long-term contracts or surprise commitments.",
+            },
+            {
+              title: "Rate Locked for 12 Months",
+              body: "Your $149/month founding partner rate stays locked for a full year as traffic grows.",
+            },
+            {
+              title: "Monthly Impression & Click Report",
+              body: "Honest, first-party monthly view and click totals emailed directly to you.",
+            },
+            {
+              title: "Live Within 3 Business Days",
+              body: "Send your logo and complete payment — your regional cards go live within 3 business days.",
+            },
+          ].map((term) => (
+            <div
+              key={term.title}
+              className="rounded-2xl bg-slate-950/60 border border-slate-800/90 p-4 flex items-start gap-3"
+            >
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <div>
+                <div className="font-bold text-sm text-white">{term.title}</div>
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed">{term.body}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -106,6 +182,11 @@ export default function SponsorsPage() {
                 icon: MapPin,
                 title: "Geo-Targeted by Club Region — Zero User Tracking",
                 body: "Sponsor only the regions you serve (e.g., Eastside clubs like Atletico, Crossfire, and Eastside FC, or South Sound clubs like WPFC and Mt. Rainier) without cookies or invasive ad trackers.",
+              },
+              {
+                icon: Layers,
+                title: "Dual-Sport Founding Bundle ($149/mo for Both Sites)",
+                body: "Many Puget Sound households play both youth soccer and youth basketball. Reach both calendars across pnwsoccer.ai and pnwhoops.ai for $149/month with one sponsor per category.",
               },
               {
                 icon: ShieldCheck,
