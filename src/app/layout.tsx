@@ -68,55 +68,83 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AnalyticsBeacon />
         <Navbar />
         <main className="min-h-[calc(100vh-140px)]">{children}</main>
-        <footer className="border-t border-slate-800/80 bg-[#050a13]/90 mt-16 print:hidden">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-400">
-            <div>
-              <p className="text-slate-300 font-semibold">PNW SOCCER · pnwsoccer.ai</p>
-              <p className="mt-1">
-                Independent, unofficial fan-built project. Not affiliated with MLS NEXT, ECNL, Washington Youth Soccer (RCL), or WPL.
-                Displays club, team, match, and venue data only — no player rosters or personal data.
-              </p>
+        <footer className="border-t border-slate-800/80 bg-[#050a13]/95 mt-16 print:hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 text-xs text-slate-400">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+              <div className="md:col-span-5 space-y-2">
+                <p className="text-slate-200 font-semibold tracking-wide">PNW SOCCER · pnwsoccer.ai</p>
+                <p className="leading-relaxed text-slate-300">
+                  Built by a local Eastside soccer &amp; basketball parent for Washington &amp; Pacific Northwest youth
+                  soccer families.
+                </p>
+                <p className="leading-relaxed text-slate-500">
+                  Independent, unofficial community project — not affiliated with MLS NEXT, ECNL, Washington Youth
+                  Soccer (RCL), or WPL. Public club, team, match, and venue data only; zero player rosters or personal
+                  data.
+                </p>
+              </div>
+
+              <div className="md:col-span-3 space-y-2.5">
+                <p className="text-[11px] uppercase tracking-wider font-bold text-slate-300">Explore</p>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                  <Link href="/matchday" className="text-emerald-300 hover:text-emerald-200 font-medium transition">
+                    Matchday Hub
+                  </Link>
+                  <Link href="/venues" className="text-amber-300/90 hover:text-amber-200 font-medium transition">
+                    Venue Guides
+                  </Link>
+                  <Link href="/tryouts" className="text-emerald-300 hover:text-emerald-200 font-medium transition">
+                    Tryout Hub
+                  </Link>
+                  <Link href="/tryouts/compare" className="text-cyan-300 hover:text-cyan-200 font-medium transition">
+                    Compare Clubs
+                  </Link>
+                  <Link href="/tryouts/guide" className="text-violet-300 hover:text-violet-200 font-medium transition">
+                    Parent Guide
+                  </Link>
+                  <Link href="/tournaments" className="text-slate-300 hover:text-white font-medium transition">
+                    Tournaments
+                  </Link>
+                </div>
+              </div>
+
+              <div className="md:col-span-2 space-y-2.5">
+                <p className="text-[11px] uppercase tracking-wider font-bold text-slate-300">Community</p>
+                <div className="flex flex-col gap-2">
+                  <Link href="/about" className="text-slate-200 hover:text-emerald-300 font-medium transition">
+                    About
+                  </Link>
+                  <Link href="/sponsors" className="text-emerald-400/90 hover:text-emerald-300 font-medium transition">
+                    Local Sponsors
+                  </Link>
+                  <Link href="/status" className="text-slate-300 hover:text-white transition">
+                    Data &amp; Sync
+                  </Link>
+                  <Link href="/privacy" className="text-slate-300 hover:text-white transition">
+                    Privacy
+                  </Link>
+                </div>
+              </div>
+
+              <div className="md:col-span-2 space-y-2.5">
+                <p className="text-[11px] uppercase tracking-wider font-bold text-slate-300">Sister Site</p>
+                <div className="flex flex-col gap-2">
+                  <a
+                    href="https://pnwhoops.ai"
+                    className="text-amber-300 hover:text-amber-200 font-semibold transition"
+                  >
+                    PNW Hoops ↗
+                  </a>
+                  <p className="text-[11px] text-slate-500 leading-relaxed">
+                    Washington &amp; Puget Sound youth basketball tournaments, gyms &amp; clubs.
+                  </p>
+                </div>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-4 shrink-0">
-              <Link href="/matchday" className="text-emerald-300 hover:text-emerald-200 font-semibold transition">
-                Matchday Hub
-              </Link>
-              <span>·</span>
-              <Link href="/venues" className="text-amber-300/90 hover:text-amber-200 font-semibold transition">
-                Venue Guides
-              </Link>
-              <span>·</span>
-              <Link href="/tryouts" className="text-emerald-300 hover:text-emerald-200 font-semibold transition">
-                Tryout Hub
-              </Link>
-              <span>·</span>
-              <Link href="/tryouts/compare" className="text-cyan-300 hover:text-cyan-200 font-semibold transition">
-                Compare Clubs
-              </Link>
-              <span>·</span>
-              <Link href="/tryouts/guide" className="text-violet-300 hover:text-violet-200 font-semibold transition">
-                Parent Guide
-              </Link>
-              <span>·</span>
-              <Link href="/tournaments" className="text-slate-300 hover:text-emerald-300 font-semibold transition">
-                Tournaments
-              </Link>
-              <span>·</span>
-              <Link href="/status" className="text-slate-300 hover:text-white transition">
-                Data &amp; Sync
-              </Link>
-              <span>·</span>
-              <Link href="/sponsors" className="text-emerald-400/90 hover:text-emerald-300 font-semibold transition">
-                Local Sponsors
-              </Link>
-              <span>·</span>
-              <Link href="/privacy" className="text-slate-300 hover:text-white transition">
-                Privacy
-              </Link>
-              <span>·</span>
-              <span>Weather via Open-Meteo</span>
-              <span>·</span>
-              <span>2026–27 Season</span>
+
+            <div className="mt-8 pt-5 border-t border-slate-800/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span>2026–27 Season · Made in Washington for PNW soccer families</span>
+              <span>Weather via Open-Meteo · Zero ad trackers</span>
             </div>
           </div>
         </footer>
