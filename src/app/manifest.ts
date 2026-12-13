@@ -35,8 +35,8 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "My Family Schedule",
-        short_name: "My Family",
+        name: "My Teams Schedule",
+        short_name: "My Teams",
         description: "Jump straight to your pinned teams and weekend schedule",
         url: "/my-teams",
         icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],

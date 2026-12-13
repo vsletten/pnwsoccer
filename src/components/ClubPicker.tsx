@@ -43,7 +43,7 @@ export function ClubPicker({ clubs }: ClubPickerProps) {
   );
 
   return (
-    <section className="glass-panel rounded-2xl p-4 sm:p-6 shadow-2xl shadow-black/40">
+    <section id="clubs" className="glass-panel rounded-2xl p-4 sm:p-6 shadow-2xl shadow-black/40 scroll-mt-20">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
         <div>
           <h2 className="font-display italic font-extrabold text-2xl sm:text-3xl tracking-wide text-white flex items-center gap-2">

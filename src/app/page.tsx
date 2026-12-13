@@ -11,6 +11,7 @@ import { ClubPicker } from "@/components/ClubPicker";
 import { ClubBadge } from "@/components/ClubBadge";
 import { LeaguePill } from "@/components/LeaguePill";
 import { MatchShareButtons } from "@/components/MatchShareButtons";
+import { RolePlaybook } from "@/components/RolePlaybook";
 
 export const dynamic = "force-dynamic";
 
@@ -140,6 +141,9 @@ export default function HomePage() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+        {/* Role-Based Quick Start (collapsible & remembered) */}
+        <RolePlaybook variant="homepage" />
+
         {/* Tryout Hub, Club Comparison & Parent Guide Feature Strip */}
         <section className="glass-panel rounded-2xl p-4 sm:p-5 border-emerald-500/30 relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-cyan-400 to-violet-400" />

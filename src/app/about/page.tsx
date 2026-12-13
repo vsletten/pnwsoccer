@@ -11,6 +11,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { RolePlaybook } from "@/components/RolePlaybook";
 
 export const metadata: Metadata = {
   title: "About PNW Soccer",
@@ -69,6 +70,9 @@ export default function AboutPage() {
           Pacific Northwest soccer community — parents, players, coaches, team managers, and club volunteers alike.
         </p>
       </section>
+
+      {/* How to Use PNW Soccer by Role */}
+      <RolePlaybook variant="full" />
 
       {/* Community Commitments */}
       <section className="space-y-3">

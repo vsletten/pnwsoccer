@@ -44,7 +44,7 @@ export default function MatchdayPage() {
             </Link>
             <span className="text-slate-700">·</span>
             <Link href="/my-teams" className="inline-flex items-center gap-1 text-emerald-300 hover:underline font-semibold">
-              <Calendar className="w-3.5 h-3.5" /> Open My Family Schedule →
+              <Calendar className="w-3.5 h-3.5" /> Open My Teams Schedule →
             </Link>
           </div>
         </div>
