@@ -1,8 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { AnalyticsBeacon } from "@/components/AnalyticsBeacon";
+import { PwaInstallButton, PwaManager } from "@/components/PwaManager";
+
+export const viewport: Viewport = {
+  themeColor: "#060d18",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://pnwsoccer.ai"),
@@ -46,6 +54,20 @@ export const metadata: Metadata = {
     description:
       "Schedules, PPM standings, tournaments, Starfire Sports hub, and live .ics calendars across MLS NEXT, ECNL, RCL, and WPL.",
   },
+  applicationName: "PNW Soccer",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "PNW Soccer",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   robots: {
     index: true,
     follow: true,
@@ -56,7 +78,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -66,6 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans antialiased text-slate-100 selection:bg-emerald-500/30 selection:text-emerald-100">
         <AnalyticsBeacon />
+        <PwaManager />
         <Navbar />
         <main className="min-h-[calc(100vh-140px)]">{children}</main>
         <footer className="border-t border-slate-800/80 bg-[#050a13]/95 mt-16 print:hidden">
@@ -144,7 +166,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
             <div className="mt-8 pt-5 border-t border-slate-800/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-slate-500">
               <span>2026–27 Season · Made in Washington for PNW soccer families</span>
-              <span>Weather via Open-Meteo · Zero ad trackers</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <PwaInstallButton compact />
+                <span className="text-slate-700">·</span>
+                <span>Weather &amp; AQI via Open-Meteo · Zero ad trackers</span>
+              </div>
             </div>
           </div>
         </footer>

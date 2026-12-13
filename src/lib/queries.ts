@@ -1,5 +1,6 @@
 import { getDb, type ClubRow, type DivisionRow, type LeagueRow, type MatchRow, type SyncRunRow } from "./db";
 import { computeWhatsAtStake, type TeamWithClub, type WhatsAtStakeScenario } from "./standings";
+import { getTeamScoutSummary, type TeamScoutSummary } from "./scout";
 
 /** Convert Node 22 node:sqlite null-prototype rows into plain objects safe for Next.js RSC serialization. */
 function plain<T>(row: unknown): T {
@@ -339,6 +340,8 @@ export function getTeamDetail(slug: string) {
     whatsAtStake = computeWhatsAtStake(standings, team.id, oppId);
   }
 
+  const teamScout: TeamScoutSummary = getTeamScoutSummary(team.id);
+
   return {
     team,
     division,
@@ -349,6 +352,7 @@ export function getTeamDetail(slug: string) {
     previous,
     nextMatch,
     whatsAtStake,
+    teamScout,
   };
 }
 

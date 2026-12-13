@@ -31,6 +31,7 @@ export interface BlurbWeatherInput {
   windMph?: number;
   aqi?: number | null;
   aqiLabel?: string | null;
+  isSmokeSeason?: boolean;
 }
 
 function formatBlurbDate(isoDate?: string | null): string {
@@ -95,7 +96,7 @@ export function buildTeamManagerBlurb(
       w.tempHighF !== undefined ? `${w.tempHighF}°/${w.tempLowF ?? w.tempHighF}°F` : null,
       w.rainChance !== undefined ? `${w.rainChance}% rain` : null,
       w.windMph !== undefined ? `${w.windMph} mph wind` : null,
-      w.aqi != null && w.aqi > 50 ? `AQI ${w.aqi} (${w.aqiLabel || "Watch"})` : null,
+      w.aqi != null && (w.aqi > 50 || w.isSmokeSeason) ? `AQI ${w.aqi} (${w.aqiLabel || "Good"})` : null,
     ].filter(Boolean);
     if (parts.length > 0) {
       lines.push(`🌦️ Forecast: ${parts.join(" · ")}`);

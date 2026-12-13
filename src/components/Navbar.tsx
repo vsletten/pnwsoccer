@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Shield, Trophy, Heart, Compass, MessageSquarePlus, CalendarDays, Layers, ClipboardCheck, Flame, MapPin } from "lucide-react";
+import { Shield, Trophy, Heart, Compass, MessageSquarePlus, CalendarDays, Layers, ClipboardCheck, Flame, MapPin, Search } from "lucide-react";
 import { FeedbackModal } from "./FeedbackModal";
+import { GlobalSearch } from "./GlobalSearch";
 
 const WATCHLIST_KEY = "wa-soccer-watchlist-v1";
 let cloudSyncActive = false;
@@ -55,6 +56,7 @@ export function Navbar() {
   const pathname = usePathname();
   const [pinnedCount, setPinnedCount] = useState(0);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     setPinnedCount(getStoredWatchlist().length);
@@ -127,6 +129,19 @@ export function Navbar() {
         </Link>
 
         <nav className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search teams, clubs, and venues"
+            title="Search teams, clubs & venues (⌘K or /)"
+            className="mr-0.5 sm:mr-1 flex items-center gap-2 px-2.5 xl:px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700/80 hover:border-emerald-400/60 text-slate-300 hover:text-white text-xs transition-colors cursor-pointer shrink-0"
+          >
+            <Search className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span className="hidden xl:inline text-slate-400 whitespace-nowrap">Search…</span>
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-400">
+              ⌘K
+            </kbd>
+          </button>
           {links.map((item) => {
             const Icon = item.icon;
             const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
@@ -164,6 +179,7 @@ export function Navbar() {
         </nav>
       </div>
       </header>
+      <GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </>
   );

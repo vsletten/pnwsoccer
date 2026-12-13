@@ -16,33 +16,28 @@ import {
   Check,
   ExternalLink,
   Swords,
+  Activity,
+  AlertTriangle,
+  Home,
+  Plane,
+  Gauge,
 } from "lucide-react";
 import type { EnrichedMatch } from "@/lib/queries";
 import type { TeamWithClub, WhatsAtStakeScenario } from "@/lib/standings";
+import type {
+  CommonOpponentRow,
+  DirectMeetingRow,
+  OpponentScoutReport,
+  RemainingScheduleStrength,
+  TeamScoutSummary,
+  TeamSplitStats,
+} from "@/lib/scout";
+import { aqiBadgeClasses, classifyUsAqi, type WeatherInfo } from "@/lib/weather";
 import { googleMapsUrl, lookupVenueGuide } from "@/lib/venues";
 import { ClubBadge } from "./ClubBadge";
 import { FormPills, LeaguePill } from "./LeaguePill";
 import { MatchShareButtons } from "./MatchShareButtons";
 import { getStoredWatchlist, toggleWatchlistTeam } from "./Navbar";
-
-interface WeatherInfo {
-  available: boolean;
-  condition?: string;
-  tempHighF?: number;
-  tempLowF?: number;
-  rainChance?: number;
-  windMph?: number;
-  aqi?: number | null;
-  aqiLabel?: string | null;
-}
-
-interface CommonOpponentRow {
-  oppId: number;
-  oppName: string;
-  oppSlug: string | null;
-  homeResults: Array<{ outcome: string; score: string; date: string | null }>;
-  awayResults: Array<{ outcome: string; score: string; date: string | null }>;
-}
 
 interface TeamTrackerClientProps {
   team: TeamWithClub;
@@ -52,6 +47,7 @@ interface TeamTrackerClientProps {
   allMatches: EnrichedMatch[];
   nextMatch: EnrichedMatch | null;
   whatsAtStake: WhatsAtStakeScenario[];
+  teamScout: TeamScoutSummary;
 }
 
 function formatDate(isoDate?: string | null): string {
@@ -66,6 +62,39 @@ function formatDate(isoDate?: string | null): string {
   }).format(d);
 }
 
+function formatSplitRecord(s: TeamSplitStats): string {
+  if (s.gp === 0) return "0-0-0";
+  return `${s.wins}-${s.draws}-${s.losses}`;
+}
+
+function sosPillClasses(rating: RemainingScheduleStrength["rating"]): string {
+  if (rating === "Tough") return "bg-rose-500/20 text-rose-300 border-rose-500/40";
+  if (rating === "Balanced") return "bg-amber-500/20 text-amber-200 border-amber-500/40";
+  if (rating === "Favorable") return "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
+  return "bg-slate-800 text-slate-400 border-slate-700";
+}
+
+function outcomePillClasses(outcome: "W" | "D" | "L"): string {
+  if (outcome === "W") return "bg-emerald-500/20 text-emerald-300";
+  if (outcome === "L") return "bg-rose-500/20 text-rose-300";
+  return "bg-amber-500/20 text-amber-200";
+}
+
+function AqiPill({ aqi, pm25, showLabel = false }: { aqi: number; pm25?: number | null; showLabel?: boolean }) {
+  const cls = classifyUsAqi(aqi);
+  const title = `US AQI ${aqi} (${cls.label})${pm25 != null ? ` · PM2.5 ${pm25} µg/m³` : ""} — ${cls.advisory}`;
+  return (
+    <span
+      title={title}
+      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold border tabular-nums ${aqiBadgeClasses(aqi)}`}
+    >
+      <Activity className="w-2.5 h-2.5 shrink-0" />
+      AQI {aqi}
+      {(showLabel || aqi > 50) && <span className="font-semibold opacity-90">· {cls.shortLabel}</span>}
+    </span>
+  );
+}
+
 export function TeamTrackerClient({
   team,
   standings,
@@ -74,6 +103,7 @@ export function TeamTrackerClient({
   allMatches,
   nextMatch,
   whatsAtStake,
+  teamScout,
 }: TeamTrackerClientProps) {
   const [pinned, setPinned] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -81,8 +111,9 @@ export function TeamTrackerClient({
   const [tab, setTab] = useState<"upcoming" | "previous" | "all">(upcoming.length > 0 ? "upcoming" : "previous");
   const [previewMatch, setPreviewMatch] = useState<EnrichedMatch | null>(null);
   const [weather, setWeather] = useState<WeatherInfo | null>(null);
-  const [commonOpps, setCommonOpps] = useState<CommonOpponentRow[]>([]);
-  const [loadingCommon, setLoadingCommon] = useState(false);
+  const [previewWeather, setPreviewWeather] = useState<WeatherInfo | null>(null);
+  const [scoutReport, setScoutReport] = useState<OpponentScoutReport | null>(null);
+  const [loadingScout, setLoadingScout] = useState(false);
 
   const standingsById = useMemo(() => {
     const map = new Map<number, TeamWithClub>();
@@ -106,31 +137,59 @@ export function TeamTrackerClient({
     return () => window.removeEventListener("keydown", onKey);
   }, [previewMatch]);
 
+  // Fetch full Opponent Scout (common opponents, H/A splits, remaining SoS, prior H2H) when modal opens
   useEffect(() => {
     if (!previewMatch?.home_team_id || !previewMatch?.away_team_id) {
-      setCommonOpps([]);
+      setScoutReport(null);
       return;
     }
     let cancelled = false;
-    setLoadingCommon(true);
+    setLoadingScout(true);
     fetch(`/api/common-opponents?homeId=${previewMatch.home_team_id}&awayId=${previewMatch.away_team_id}`)
-      .then((r) => (r.ok ? r.json() : { common: [] }))
-      .then((data) => {
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: OpponentScoutReport | null) => {
         if (!cancelled) {
-          setCommonOpps(Array.isArray(data.common) ? data.common : []);
-          setLoadingCommon(false);
+          setScoutReport(data && Array.isArray(data.common) ? data : null);
+          setLoadingScout(false);
         }
       })
       .catch(() => {
         if (!cancelled) {
-          setCommonOpps([]);
-          setLoadingCommon(false);
+          setScoutReport(null);
+          setLoadingScout(false);
         }
       });
     return () => {
       cancelled = true;
     };
   }, [previewMatch]);
+
+  // Fetch PNW pitch weather + AQI for the previewed match (if upcoming and within Open-Meteo window)
+  useEffect(() => {
+    if (!previewMatch || previewMatch.status === "final" || !previewMatch.local_date) {
+      setPreviewWeather(null);
+      return;
+    }
+    // Reuse nextMatch weather if it's the exact same match
+    if (nextMatch && previewMatch.id === nextMatch.id && weather?.available) {
+      setPreviewWeather(weather);
+      return;
+    }
+    let cancelled = false;
+    const lat = previewMatch.venue_lat ?? 47.6062;
+    const lng = previewMatch.venue_lng ?? -122.3321;
+    fetch(`/api/weather?lat=${lat}&lng=${lng}&date=${previewMatch.local_date}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: WeatherInfo | null) => {
+        if (!cancelled) setPreviewWeather(data?.available ? data : null);
+      })
+      .catch(() => {
+        if (!cancelled) setPreviewWeather(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [previewMatch, nextMatch, weather]);
 
   useEffect(() => {
     if (!nextMatch?.local_date) return;
@@ -162,6 +221,33 @@ export function TeamTrackerClient({
 
   const previewHome = previewMatch?.home_team_id ? standingsById.get(previewMatch.home_team_id) : null;
   const previewAway = previewMatch?.away_team_id ? standingsById.get(previewMatch.away_team_id) : null;
+
+  const commonOpps: CommonOpponentRow[] = scoutReport?.common ?? [];
+  const directMeetings: DirectMeetingRow[] = scoutReport?.directMeetings ?? [];
+  const homeScout = scoutReport?.homeScout ?? null;
+  const awayScout = scoutReport?.awayScout ?? null;
+
+  // Build natural-language callout for the top common opponent oriented to the viewed team ("Us" vs "Them")
+  const featuredCommonCallout = useMemo(() => {
+    if (!previewMatch || commonOpps.length === 0) return null;
+    const top = commonOpps[0];
+    const teamIsHome = previewMatch.home_team_id === team.id;
+    const teamIsAway = previewMatch.away_team_id === team.id;
+    const usRes = teamIsHome ? top.homeResults[0] : teamIsAway ? top.awayResults[0] : top.homeResults[0];
+    const themRes = teamIsHome ? top.awayResults[0] : teamIsAway ? top.homeResults[0] : top.awayResults[0];
+    if (!usRes || !themRes) return null;
+    const leftLabel = teamIsHome || teamIsAway ? "Us" : "Home";
+    const rightLabel = teamIsHome || teamIsAway ? "Them" : "Away";
+    return {
+      oppName: top.oppName,
+      leftLabel,
+      rightLabel,
+      usText: `${usRes.outcome} ${usRes.score}`,
+      themText: `${themRes.outcome} ${themRes.score}`,
+    };
+  }, [previewMatch, commonOpps, team.id]);
+
+  const hasTeamSplits = teamScout.splits.home.gp > 0 || teamScout.splits.away.gp > 0;
 
   return (
     <div className="space-y-6">
@@ -210,6 +296,94 @@ export function TeamTrackerClient({
         )}
       </div>
 
+      {/* Season Home/Away Splits & Strength of Remaining Schedule Strip */}
+      {(hasTeamSplits || teamScout.remainingSos.remainingMatches > 0) && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 tabular-nums">
+          <div className="glass-panel rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                <Home className="w-4 h-4 text-emerald-400" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] uppercase tracking-wider font-bold text-slate-400">Home Split</div>
+                <div className="text-sm font-bold text-white">
+                  {formatSplitRecord(teamScout.splits.home)}
+                  <span className="text-xs font-normal text-slate-400 ml-1.5">
+                    ({teamScout.splits.home.gf}:{teamScout.splits.home.ga})
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              <div className="font-display italic font-extrabold text-xl text-emerald-300">
+                {teamScout.splits.home.gp > 0 ? teamScout.splits.home.ppm.toFixed(2) : "—"}
+              </div>
+              <div className="text-[10px] text-slate-500 uppercase font-semibold">PPM</div>
+            </div>
+          </div>
+
+          <div className="glass-panel rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center shrink-0">
+                <Plane className="w-4 h-4 text-cyan-400" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] uppercase tracking-wider font-bold text-slate-400">Away Split</div>
+                <div className="text-sm font-bold text-white">
+                  {formatSplitRecord(teamScout.splits.away)}
+                  <span className="text-xs font-normal text-slate-400 ml-1.5">
+                    ({teamScout.splits.away.gf}:{teamScout.splits.away.ga})
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              <div className="font-display italic font-extrabold text-xl text-cyan-300">
+                {teamScout.splits.away.gp > 0 ? teamScout.splits.away.ppm.toFixed(2) : "—"}
+              </div>
+              <div className="text-[10px] text-slate-500 uppercase font-semibold">PPM</div>
+            </div>
+          </div>
+
+          <div className="glass-panel rounded-xl px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                <Gauge className="w-4 h-4 text-amber-300" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] uppercase tracking-wider font-bold text-slate-400">
+                  Remaining SoS ({teamScout.remainingSos.remainingMatches} left)
+                </div>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  {teamScout.remainingSos.rating ? (
+                    <span
+                      className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${sosPillClasses(teamScout.remainingSos.rating)}`}
+                    >
+                      {teamScout.remainingSos.rating}
+                    </span>
+                  ) : (
+                    <span className="text-xs text-slate-400">TBD</span>
+                  )}
+                  {teamScout.remainingSos.toughestOpponent && (
+                    <span className="text-[11px] text-slate-400 truncate" title={`Toughest remaining: ${teamScout.remainingSos.toughestOpponent.name}`}>
+                      Top: {teamScout.remainingSos.toughestOpponent.name}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+            <div className="text-right shrink-0">
+              <div className="font-display italic font-extrabold text-xl text-white">
+                {teamScout.remainingSos.avgOpponentPpm != null
+                  ? teamScout.remainingSos.avgOpponentPpm.toFixed(2)
+                  : "—"}
+              </div>
+              <div className="text-[10px] text-slate-500 uppercase font-semibold">Opp PPM</div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Next Match Hero + What's at Stake */}
       {nextMatch && (
         <div className="glass-panel rounded-2xl p-5 border-emerald-500/25 relative overflow-hidden">
@@ -225,31 +399,39 @@ export function TeamTrackerClient({
             </div>
 
             {weather?.available && (
-              <div className="inline-flex flex-wrap items-center gap-2.5 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs text-slate-200">
+              <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-xs text-slate-200">
                 <CloudRain className="w-3.5 h-3.5 text-cyan-400" />
                 <span>
                   {weather.condition} · <strong>{weather.tempHighF}°/{weather.tempLowF}°F</strong>
                 </span>
-                <span className="text-cyan-300">{weather.rainChance}% rain</span>
+                <span className={(weather.rainChance ?? 0) >= 50 ? "text-cyan-300 font-semibold" : "text-slate-300"}>
+                  {weather.rainChance}% rain
+                </span>
                 <span className="hidden sm:inline-flex items-center gap-1 text-slate-400">
                   <Wind className="w-3 h-3" /> {weather.windMph} mph
                 </span>
                 {weather.aqi != null && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                      weather.aqi <= 50
-                        ? "bg-emerald-500/15 text-emerald-300"
-                        : weather.aqi <= 100
-                          ? "bg-amber-500/15 text-amber-200"
-                          : "bg-rose-500/20 text-rose-200"
-                    }`}
-                  >
-                    AQI {weather.aqi}
-                  </span>
+                  <AqiPill aqi={weather.aqi} pm25={weather.pm25} showLabel={Boolean(weather.isSmokeSeason)} />
                 )}
               </div>
             )}
           </div>
+
+          {weather?.available && weather.fieldAdvisory && (
+            <div
+              className={`mb-4 rounded-xl px-3.5 py-2 text-xs flex items-start gap-2 border ${
+                weather.fieldAdvisory.level === "alert"
+                  ? "bg-rose-500/15 border-rose-500/35 text-rose-200"
+                  : "bg-amber-500/10 border-amber-400/30 text-amber-200"
+              }`}
+            >
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <div>
+                <strong className="font-bold">{weather.fieldAdvisory.label}:</strong>{" "}
+                <span className="text-slate-200/90">{weather.fieldAdvisory.detail}</span>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-4 py-2">
             {/* Home */}
@@ -281,7 +463,7 @@ export function TeamTrackerClient({
                 onClick={() => setPreviewMatch(nextMatch)}
                 className="mt-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-emerald-500/20 text-xs font-semibold text-emerald-300 border border-slate-700 hover:border-emerald-400/50 transition cursor-pointer"
               >
-                <Swords className="w-3.5 h-3.5" /> Match Preview
+                <Swords className="w-3.5 h-3.5" /> Match Scout
               </button>
             </div>
 
@@ -598,7 +780,7 @@ export function TeamTrackerClient({
                         </span>
                       ) : (
                         <span className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 shrink-0">
-                          Preview
+                          Scout
                         </span>
                       )}
                     </div>
@@ -631,20 +813,20 @@ export function TeamTrackerClient({
         </div>
       </div>
 
-      {/* Head-to-Head Match Preview Modal */}
+      {/* Head-to-Head Match Preview & Opponent Scout Modal */}
       {previewMatch && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
           onClick={() => setPreviewMatch(null)}
         >
           <div
-            className="glass-panel rounded-2xl max-w-lg w-full p-5 sm:p-6 border-emerald-500/30 shadow-2xl"
+            className="glass-panel rounded-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 border-emerald-500/30 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
               <div>
                 <div className="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">
-                  Head-to-Head Match Preview
+                  Opponent Scout &amp; Match Preview
                 </div>
                 <div className="text-xs text-slate-400 mt-0.5">
                   {formatDate(previewMatch.local_date)}
@@ -661,8 +843,12 @@ export function TeamTrackerClient({
               </button>
             </div>
 
-            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 mb-5">
+            {/* Teams Header */}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 mb-4">
               <div className="flex flex-col items-center text-center gap-1.5">
+                <span className="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                  Home{previewMatch.home_team_id === team.id ? " · Us" : ""}
+                </span>
                 <ClubBadge
                   name={previewMatch.home_team_name}
                   logoUrl={previewMatch.home_club_logo}
@@ -688,6 +874,9 @@ export function TeamTrackerClient({
               </div>
 
               <div className="flex flex-col items-center text-center gap-1.5">
+                <span className="text-[9px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                  Away{previewMatch.away_team_id === team.id ? " · Us" : ""}
+                </span>
                 <ClubBadge
                   name={previewMatch.away_team_name}
                   logoUrl={previewMatch.away_club_logo}
@@ -703,6 +892,42 @@ export function TeamTrackerClient({
               </div>
             </div>
 
+            {/* PNW Pitch Conditions Strip (Rain + Wind + AQI/Smoke) inside Preview Modal */}
+            {previewWeather?.available && (
+              <div className="mb-4 rounded-xl bg-slate-900/85 border border-slate-800 px-3.5 py-2.5 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex flex-wrap items-center gap-2 text-slate-200">
+                    <CloudRain className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                    <span className="font-semibold">
+                      {previewWeather.condition} · {previewWeather.tempHighF}°/{previewWeather.tempLowF}°F
+                    </span>
+                    <span className={(previewWeather.rainChance ?? 0) >= 50 ? "text-cyan-300 font-semibold" : "text-slate-400"}>
+                      {previewWeather.rainChance}% rain
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-slate-400">
+                      <Wind className="w-3 h-3" /> {previewWeather.windMph} mph
+                    </span>
+                  </div>
+                  {previewWeather.aqi != null && (
+                    <AqiPill
+                      aqi={previewWeather.aqi}
+                      pm25={previewWeather.pm25}
+                      showLabel={Boolean(previewWeather.isSmokeSeason) || previewWeather.aqi > 50}
+                    />
+                  )}
+                </div>
+                {previewWeather.fieldAdvisory && (
+                  <div className="text-[11px] text-amber-200/90 flex items-center gap-1.5">
+                    <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+                    <span>
+                      <strong>{previewWeather.fieldAdvisory.label}:</strong> {previewWeather.fieldAdvisory.detail}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* H2H Core Comparison Bars */}
             {previewHome && previewAway ? (
               <div className="space-y-3 border-t border-slate-800 pt-4 text-xs tabular-nums">
                 {[
@@ -755,34 +980,191 @@ export function TeamTrackerClient({
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-slate-400 text-center py-3">
+              <p className="text-xs text-slate-400 text-center py-3 border-t border-slate-800">
                 Head-to-head division stats available when both clubs share the current division table.
               </p>
             )}
 
-            {/* Common Opponents Scout */}
-            {!loadingCommon && commonOpps.length > 0 && (
-              <div className="mt-4 pt-3 border-t border-slate-800 space-y-2">
-                <div className="text-[10px] uppercase tracking-wider font-bold text-cyan-300">
-                  Common Opponents This Season ({commonOpps.length})
+            {/* Opponent Scout: Home vs. Away Splits & Remaining Schedule Strength */}
+            {loadingScout ? (
+              <div className="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400 text-center py-2">
+                Loading Opponent Scout (splits, schedule strength &amp; common opponents)...
+              </div>
+            ) : (
+              homeScout &&
+              awayScout && (
+                <div className="mt-4 pt-3 border-t border-slate-800 space-y-3 tabular-nums">
+                  <div className="text-[10px] uppercase tracking-wider font-bold text-emerald-300">
+                    Opponent Scout · Home/Away Splits &amp; Remaining SoS
+                  </div>
+
+                  {/* Home vs. Away Splits */}
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2.5 text-xs">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-bold uppercase text-emerald-300">Home</span>
+                        <span className="font-bold text-white">{formatSplitRecord(homeScout.splits.home)}</span>
+                        <span className="text-[11px] text-emerald-300/90">
+                          {homeScout.splits.home.gp > 0 ? `${homeScout.splits.home.ppm.toFixed(2)}` : "—"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                        <span className="text-[10px] uppercase">Away</span>
+                        <span>{formatSplitRecord(homeScout.splits.away)}</span>
+                        <span>
+                          {homeScout.splits.away.gp > 0 ? `(${homeScout.splits.away.ppm.toFixed(2)})` : ""}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="text-center px-1">
+                      <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                        Splits
+                      </div>
+                      <div className="text-[10px] text-slate-500">W-D-L · PPM</div>
+                    </div>
+
+                    <div className="space-y-1 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <span className="text-[11px] text-cyan-300/90">
+                          {awayScout.splits.away.gp > 0 ? `${awayScout.splits.away.ppm.toFixed(2)}` : "—"}
+                        </span>
+                        <span className="font-bold text-white">{formatSplitRecord(awayScout.splits.away)}</span>
+                        <span className="text-[10px] font-bold uppercase text-cyan-300">Away</span>
+                      </div>
+                      <div className="flex items-center justify-end gap-1.5 text-[11px] text-slate-400">
+                        <span>
+                          {awayScout.splits.home.gp > 0 ? `(${awayScout.splits.home.ppm.toFixed(2)})` : ""}
+                        </span>
+                        <span>{formatSplitRecord(awayScout.splits.home)}</span>
+                        <span className="text-[10px] uppercase">Home</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Strength of Remaining Schedule */}
+                  <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl bg-slate-900/75 border border-slate-800 px-3 py-2.5 text-xs">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-white">
+                          {homeScout.remainingSos.avgOpponentPpm != null
+                            ? `${homeScout.remainingSos.avgOpponentPpm.toFixed(2)} PPM`
+                            : "—"}
+                        </span>
+                        {homeScout.remainingSos.rating && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${sosPillClasses(homeScout.remainingSos.rating)}`}
+                          >
+                            {homeScout.remainingSos.rating}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        {homeScout.remainingSos.remainingMatches} remaining
+                        {homeScout.remainingSos.toughestOpponent
+                          ? ` · Top: ${homeScout.remainingSos.toughestOpponent.name}`
+                          : ""}
+                      </div>
+                    </div>
+
+                    <div className="text-center px-1">
+                      <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                        Rem. SoS
+                      </div>
+                      <div className="text-[10px] text-slate-500">Avg Opp PPM</div>
+                    </div>
+
+                    <div className="space-y-1 text-right">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
+                        {awayScout.remainingSos.rating && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${sosPillClasses(awayScout.remainingSos.rating)}`}
+                          >
+                            {awayScout.remainingSos.rating}
+                          </span>
+                        )}
+                        <span className="font-bold text-white">
+                          {awayScout.remainingSos.avgOpponentPpm != null
+                            ? `${awayScout.remainingSos.avgOpponentPpm.toFixed(2)} PPM`
+                            : "—"}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        {awayScout.remainingSos.remainingMatches} remaining
+                        {awayScout.remainingSos.toughestOpponent
+                          ? ` · Top: ${awayScout.remainingSos.toughestOpponent.name}`
+                          : ""}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-[11px] tabular-nums">
+              )
+            )}
+
+            {/* Prior Direct Meetings This Season */}
+            {!loadingScout && directMeetings.length > 0 && (
+              <div className="mt-4 pt-3 border-t border-slate-800 space-y-1.5">
+                <div className="text-[10px] uppercase tracking-wider font-bold text-amber-300">
+                  Earlier Meetings This Season ({directMeetings.length})
+                </div>
+                <div className="space-y-1 text-[11px] tabular-nums">
+                  {directMeetings.map((dm) => (
+                    <div
+                      key={dm.matchId}
+                      className="flex items-center justify-between gap-2 rounded-lg bg-slate-900/75 border border-slate-800 px-2.5 py-1.5"
+                    >
+                      <span className="text-slate-400 shrink-0">{formatDate(dm.date)}</span>
+                      <span className="text-slate-200 font-semibold truncate text-right">
+                        {dm.homeTeamName}{" "}
+                        <strong className="text-emerald-300 mx-1">
+                          {dm.homeScore}–{dm.awayScore}
+                        </strong>{" "}
+                        {dm.awayTeamName}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Common Opponents Scout */}
+            {!loadingScout && commonOpps.length > 0 && (
+              <div className="mt-4 pt-3 border-t border-slate-800 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-[10px] uppercase tracking-wider font-bold text-cyan-300">
+                    Common Opponents This Season ({commonOpps.length})
+                  </div>
+                  <div className="text-[10px] text-slate-500">
+                    {previewMatch.home_team_id === team.id
+                      ? "Us (Home) vs. Them (Away)"
+                      : previewMatch.away_team_id === team.id
+                        ? "Them (Home) vs. Us (Away)"
+                        : "Home vs. Away"}
+                  </div>
+                </div>
+
+                {featuredCommonCallout && (
+                  <div className="rounded-lg bg-cyan-500/10 border border-cyan-500/25 px-3 py-2 text-xs text-cyan-100">
+                    Both teams played <strong>{featuredCommonCallout.oppName}</strong> (
+                    {featuredCommonCallout.leftLabel}:{" "}
+                    <strong className="text-emerald-300">{featuredCommonCallout.usText}</strong>,{" "}
+                    {featuredCommonCallout.rightLabel}:{" "}
+                    <strong className="text-cyan-300">{featuredCommonCallout.themText}</strong>)
+                  </div>
+                )}
+
+                <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-[11px] tabular-nums">
                   {commonOpps.map((co) => (
                     <div
                       key={co.oppId}
-                      className="grid grid-cols-[1fr_minmax(120px,auto)_1fr] items-center gap-2 rounded-lg bg-slate-900/75 border border-slate-800 px-2.5 py-1.5"
+                      className="grid grid-cols-[1fr_minmax(130px,auto)_1fr] items-center gap-2 rounded-lg bg-slate-900/75 border border-slate-800 px-2.5 py-1.5"
                     >
                       <div className="flex flex-wrap gap-1">
                         {co.homeResults.map((r, i) => (
                           <span
                             key={i}
-                            className={`px-1.5 py-0.5 rounded font-bold ${
-                              r.outcome === "W"
-                                ? "bg-emerald-500/20 text-emerald-300"
-                                : r.outcome === "L"
-                                  ? "bg-rose-500/20 text-rose-300"
-                                  : "bg-amber-500/20 text-amber-200"
-                            }`}
+                            className={`px-1.5 py-0.5 rounded font-bold ${outcomePillClasses(r.outcome)}`}
+                            title={r.date ? `${formatDate(r.date)} (${r.isHome ? "Home" : "Away"})` : undefined}
                           >
                             {r.outcome} {r.score}
                           </span>
@@ -800,18 +1182,16 @@ export function TeamTrackerClient({
                         ) : (
                           co.oppName
                         )}
+                        {co.oppRank != null && (
+                          <span className="ml-1 text-[10px] text-slate-500 font-normal">#{co.oppRank}</span>
+                        )}
                       </div>
                       <div className="flex flex-wrap justify-end gap-1">
                         {co.awayResults.map((r, i) => (
                           <span
                             key={i}
-                            className={`px-1.5 py-0.5 rounded font-bold ${
-                              r.outcome === "W"
-                                ? "bg-emerald-500/20 text-emerald-300"
-                                : r.outcome === "L"
-                                  ? "bg-rose-500/20 text-rose-300"
-                                  : "bg-amber-500/20 text-amber-200"
-                            }`}
+                            className={`px-1.5 py-0.5 rounded font-bold ${outcomePillClasses(r.outcome)}`}
+                            title={r.date ? `${formatDate(r.date)} (${r.isHome ? "Home" : "Away"})` : undefined}
                           >
                             {r.outcome} {r.score}
                           </span>
@@ -861,7 +1241,7 @@ export function TeamTrackerClient({
               <div className="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-2">
                 Share with Team Chat (TeamSnap / PlayMetrics / WhatsApp)
               </div>
-              <MatchShareButtons match={previewMatch} focusTeamSlug={team.slug} />
+              <MatchShareButtons match={previewMatch} focusTeamSlug={team.slug} weather={previewWeather} />
             </div>
           </div>
         </div>

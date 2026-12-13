@@ -21,6 +21,7 @@ import type { TeamWithClub } from "@/lib/standings";
 import { googleMapsUrl } from "@/lib/venues";
 import { ClubBadge } from "./ClubBadge";
 import { LeaguePill } from "./LeaguePill";
+import { PwaInstallButton } from "./PwaManager";
 import {
   getStoredWatchlist,
   mergeStoredWatchlist,
@@ -467,6 +468,7 @@ export function WatchlistClient() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <PwaInstallButton />
           <button
             type="button"
             onClick={handleCopySyncLink}

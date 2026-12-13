@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { buildPnwFieldAdvisory, classifyUsAqi, isPnwSmokeSeason } from "@/lib/weather";
 
 const WMO_LABELS: Record<number, string> = {
   0: "Clear",
@@ -59,54 +60,82 @@ export async function GET(req: Request) {
   const lng = rawLng.toFixed(2);
 
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&start_date=${date}&end_date=${date}`;
-    const res = await fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) });
-    if (!res.ok) return NextResponse.json({ available: false });
-    const data = await res.json();
+    const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FLos_Angeles&start_date=${date}&end_date=${date}`;
+
+    // Open-Meteo Air Quality API supports ~5 days forecast window alongside weather
+    const shouldFetchAqi = diffDays >= -1 && diffDays <= 5;
+    const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&hourly=us_aqi,pm2_5&timezone=America%2FLos_Angeles&start_date=${date}&end_date=${date}`;
+
+    const [forecastResult, aqiResult] = await Promise.allSettled([
+      fetch(forecastUrl, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(6000) }),
+      shouldFetchAqi
+        ? fetch(aqiUrl, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000) })
+        : Promise.resolve(null),
+    ]);
+
+    if (forecastResult.status !== "fulfilled" || !forecastResult.value.ok) {
+      return NextResponse.json({ available: false });
+    }
+
+    const data = await forecastResult.value.json();
     const daily = data.daily;
     if (!daily?.time?.length) return NextResponse.json({ available: false });
 
     const code = Number(daily.weather_code[0] ?? 0);
+    const tempHighF = Math.round(daily.temperature_2m_max[0]);
+    const tempLowF = Math.round(daily.temperature_2m_min[0]);
+    const rainChance = Math.round(daily.precipitation_probability_max[0] ?? 0);
+    const windMph = Math.round(daily.wind_speed_10m_max[0] ?? 0);
 
-    // Optional PNW Air Quality (US AQI) via Open-Meteo Air Quality API for dates within 4 days
     let aqi: number | null = null;
+    let pm25: number | null = null;
     let aqiLabel: string | null = null;
-    if (diffDays >= -1 && diffDays <= 4) {
+    let aqiLevel: string | null = null;
+    let aqiAdvisory: string | null = null;
+
+    if (aqiResult.status === "fulfilled" && aqiResult.value && aqiResult.value.ok) {
       try {
-        const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lng}&hourly=us_aqi&timezone=America%2FLos_Angeles&start_date=${date}&end_date=${date}`;
-        const aqiRes = await fetch(aqiUrl, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(3000) });
-        if (aqiRes.ok) {
-          const aqiData = await aqiRes.json();
-          const vals: number[] = Array.isArray(aqiData?.hourly?.us_aqi)
-            ? aqiData.hourly.us_aqi.filter((v: unknown) => typeof v === "number" && Number.isFinite(v))
-            : [];
-          if (vals.length > 0) {
-            aqi = Math.round(Math.max(...vals));
-            aqiLabel =
-              aqi <= 50
-                ? "Good"
-                : aqi <= 100
-                  ? "Moderate"
-                  : aqi <= 150
-                    ? "USG (Smoke Watch)"
-                    : "Unhealthy";
-          }
+        const aqiData = await aqiResult.value.json();
+        const aqiVals: number[] = Array.isArray(aqiData?.hourly?.us_aqi)
+          ? aqiData.hourly.us_aqi.filter((v: unknown) => typeof v === "number" && Number.isFinite(v))
+          : [];
+        const pmVals: number[] = Array.isArray(aqiData?.hourly?.pm2_5)
+          ? aqiData.hourly.pm2_5.filter((v: unknown) => typeof v === "number" && Number.isFinite(v))
+          : [];
+
+        if (aqiVals.length > 0) {
+          aqi = Math.round(Math.max(...aqiVals));
+          const cls = classifyUsAqi(aqi);
+          aqiLabel = cls.label;
+          aqiLevel = cls.level;
+          aqiAdvisory = cls.advisory;
+        }
+        if (pmVals.length > 0) {
+          pm25 = Number(Math.max(...pmVals).toFixed(1));
         }
       } catch {
         // fail silently; weather still returns cleanly
       }
     }
 
+    const smokeSeason = isPnwSmokeSeason(date);
+    const fieldAdvisory = buildPnwFieldAdvisory({ rainChance, windMph, tempHighF, aqi });
+
     return NextResponse.json({
       available: true,
       date,
       condition: WMO_LABELS[code] || "PNW Sky",
-      tempHighF: Math.round(daily.temperature_2m_max[0]),
-      tempLowF: Math.round(daily.temperature_2m_min[0]),
-      rainChance: Math.round(daily.precipitation_probability_max[0] ?? 0),
-      windMph: Math.round(daily.wind_speed_10m_max[0] ?? 0),
+      tempHighF,
+      tempLowF,
+      rainChance,
+      windMph,
       aqi,
       aqiLabel,
+      aqiLevel,
+      aqiAdvisory,
+      pm25,
+      isSmokeSeason: smokeSeason,
+      fieldAdvisory,
     });
   } catch {
     return NextResponse.json({ available: false });

@@ -42,7 +42,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
   const detail = getTeamDetail(slug);
   if (!detail) notFound();
 
-  const { team, division, standings, clubSiblings, allMatches, upcoming, previous, nextMatch, whatsAtStake } = detail;
+  const { team, division, standings, clubSiblings, allMatches, upcoming, previous, nextMatch, whatsAtStake, teamScout } = detail;
 
   // Sibling age groups in the same league & gender (for instant switcher pills like mlsnexttracker.com!)
   const sameTrackSiblings = clubSiblings.filter(
@@ -194,6 +194,7 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
         allMatches={allMatches}
         nextMatch={nextMatch}
         whatsAtStake={whatsAtStake}
+        teamScout={teamScout}
       />
     </div>
   );

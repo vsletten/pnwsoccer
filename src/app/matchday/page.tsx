@@ -3,6 +3,7 @@ import { Calendar, Flame, MapPin } from "lucide-react";
 import { getMatchdayHubData } from "@/lib/matchday";
 import { MatchdayClient } from "@/components/MatchdayClient";
 import { SponsorSlot } from "@/components/SponsorSlot";
+import { VenueWeatherWidget } from "@/components/VenueWeatherWidget";
 
 export const dynamic = "force-dynamic";
 
@@ -69,6 +70,13 @@ export default function MatchdayPage() {
           </div>
         </div>
       </section>
+
+      <VenueWeatherWidget
+        title="PNW Weekend Field Conditions"
+        subtitle="Puget Sound · Rain, Wind & Smoke AQI"
+        lat={47.54}
+        lng={-122.22}
+      />
 
       <MatchdayClient
         windowLabel={data.windowLabel}
