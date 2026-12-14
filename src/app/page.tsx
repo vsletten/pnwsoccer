@@ -33,8 +33,9 @@ export default function HomePage() {
   const upcoming = getFeaturedUpcomingMatches(6);
   const recent = getRecentWaResults(6);
 
-  const waClubsCount = clubs.filter((c) => c.is_wa).length;
-  const totalTeams = leagues.reduce((s, l) => s + l.team_count, 0);
+  const waClubs = clubs.filter((c) => c.is_wa);
+  const waClubsCount = waClubs.length;
+  const waTeamsCount = waClubs.reduce((s, c) => s + c.team_count, 0);
   const totalMatches = leagues.reduce((s, l) => s + l.match_count, 0);
 
   const jsonLd = {
@@ -91,9 +92,9 @@ export default function HomePage() {
               </div>
               <div className="glass-panel rounded-xl px-4 py-3 text-center">
                 <div className="font-display italic font-extrabold text-2xl sm:text-3xl text-white tabular-nums">
-                  {totalTeams}
+                  {waTeamsCount}
                 </div>
-                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Teams</div>
+                <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">WA Teams</div>
               </div>
               <div className="glass-panel rounded-xl px-4 py-3 text-center">
                 <div className="font-display italic font-extrabold text-2xl sm:text-3xl text-cyan-400 tabular-nums">

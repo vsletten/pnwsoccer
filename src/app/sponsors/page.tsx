@@ -17,7 +17,7 @@ export default function SponsorsPage() {
   const clubs = getClubDirectory();
 
   const waClubs = clubs.filter((c) => c.is_wa);
-  const totalTeams = leagues.reduce((s, l) => s + l.team_count, 0);
+  const waTeams = waClubs.reduce((s, c) => s + c.team_count, 0);
   const totalMatches = leagues.reduce((s, l) => s + l.match_count, 0);
 
   // Group WA clubs by region for regional sponsor targeting breakdown
@@ -63,9 +63,9 @@ export default function SponsorsPage() {
             </div>
           </div>
           <div className="glass-panel rounded-2xl p-4 text-center">
-            <div className="font-display italic font-extrabold text-3xl text-white tabular-nums">{totalTeams}</div>
+            <div className="font-display italic font-extrabold text-3xl text-white tabular-nums">{waTeams}</div>
             <div className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mt-0.5">
-              Active 2026–27 Teams
+              Active WA Teams
             </div>
           </div>
           <div className="glass-panel rounded-2xl p-4 text-center">
