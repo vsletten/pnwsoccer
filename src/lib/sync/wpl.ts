@@ -3,7 +3,7 @@ import path from "node:path";
 import { getDb, slugify, type LeagueRow } from "../db";
 import { resolveOrCreateClub, normalizeAgeGroup } from "../wa-clubs";
 import { lookupVenueCoords } from "../venues";
-import { recomputeDivisionStandings } from "../standings";
+import { pacificTodayIso, recomputeDivisionStandings } from "../standings";
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -89,11 +89,17 @@ export async function syncWpl(): Promise<{ teams: number; matches: number; messa
         touchedTeams.add(hTeam.id);
         touchedTeams.add(aTeam.id);
 
-        const isFinal = m.homeScore !== null && m.homeScore !== undefined && m.awayScore !== null && m.awayScore !== undefined;
+        const isFutureDate = Boolean(m.localDate && m.localDate > pacificTodayIso());
+        const isFinal =
+          !isFutureDate &&
+          m.homeScore !== null &&
+          m.homeScore !== undefined &&
+          m.awayScore !== null &&
+          m.awayScore !== undefined;
         const coords = lookupVenueCoords(m.venueName);
         matchUpsert.run(
           league.id, divRow.id, m.externalId, hTeam.id, aTeam.id, m.homeTeam, m.awayTeam,
-          hClub.id, aClub.id, m.homeScore ?? null, m.awayScore ?? null, isFinal ? "final" : "scheduled",
+          hClub.id, aClub.id, isFinal ? (m.homeScore ?? null) : null, isFinal ? (m.awayScore ?? null) : null, isFinal ? "final" : "scheduled",
           m.localDate ?? null, m.localTime ?? null, m.venueName ?? null, m.fieldName ?? null,
           coords?.lat ?? null, coords?.lng ?? null
         );

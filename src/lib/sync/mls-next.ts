@@ -1,7 +1,7 @@
 import { getDb, slugify, type LeagueRow } from "../db";
 import { resolveOrCreateClub, normalizeAgeGroup } from "../wa-clubs";
 import { lookupVenueCoords } from "../venues";
-import { recomputeDivisionStandings } from "../standings";
+import { pacificTodayIso, recomputeDivisionStandings } from "../standings";
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -308,14 +308,16 @@ export async function syncMlsNext(): Promise<{ teams: number; matches: number; m
       touchedTeams.add(hTeam.id);
       touchedTeams.add(aTeam.id);
 
+      const { localDate, localTime } = toPacificDateTime(ev.start_time);
+      const isFutureDate = Boolean(localDate && localDate > pacificTodayIso());
       const hasScore =
+        !isFutureDate &&
         Boolean(ev.completed) &&
         ev.home_score !== null &&
         ev.home_score !== undefined &&
         ev.away_score !== null &&
         ev.away_score !== undefined;
       const status = hasScore ? "final" : "scheduled";
-      const { localDate, localTime } = toPacificDateTime(ev.start_time);
 
       const rawLoc = ev.event_location_id ? lookups.locs.get(ev.event_location_id) || null : null;
       let venueName = rawLoc;

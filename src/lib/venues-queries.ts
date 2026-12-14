@@ -145,10 +145,11 @@ export function getVenueHubData(slug: string): VenueHubDetail | null {
           `${ENRICHED_MATCH_SELECT}
            WHERE m.venue_name IN (${placeholders})
              AND m.status = 'final'
+             AND (m.local_date IS NULL OR m.local_date <= ?)
            ORDER BY COALESCE(m.local_date, '0000-00-00') DESC, m.id DESC
            LIMIT 24`
         )
-        .all(...matchingNames)
+        .all(...matchingNames, today)
     );
   }
 

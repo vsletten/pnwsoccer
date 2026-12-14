@@ -1,7 +1,7 @@
 import { getDb, slugify, type LeagueRow } from "../db";
 import { resolveOrCreateClub, normalizeAgeGroup } from "../wa-clubs";
 import { lookupVenueCoords } from "../venues";
-import { recomputeDivisionStandings } from "../standings";
+import { pacificTodayIso, recomputeDivisionStandings } from "../standings";
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -277,7 +277,8 @@ export async function syncRcl(opts: { allFlights?: boolean } = {}): Promise<{
           touchedTeams.add(hTeam.id);
           touchedTeams.add(aTeam.id);
 
-          const isFinal = m.homeScore !== null && m.awayScore !== null;
+          const isFutureDate = Boolean(m.date && m.date > pacificTodayIso());
+          const isFinal = !isFutureDate && m.homeScore !== null && m.awayScore !== null;
           const coords = lookupVenueCoords(m.venue);
 
           matchUpsert.run(
@@ -290,8 +291,8 @@ export async function syncRcl(opts: { allFlights?: boolean } = {}): Promise<{
             m.awayTeam,
             hClub.id,
             aClub.id,
-            m.homeScore,
-            m.awayScore,
+            isFinal ? m.homeScore : null,
+            isFinal ? m.awayScore : null,
             isFinal ? "final" : "scheduled",
             m.date,
             m.time,

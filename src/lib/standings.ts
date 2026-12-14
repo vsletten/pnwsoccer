@@ -1,5 +1,19 @@
 import { getDb, type MatchRow, type TeamRow } from "./db";
 
+/** Current calendar date (YYYY-MM-DD) in America/Los_Angeles (Pacific Time). */
+export function pacificTodayIso(): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const y = parts.find((p) => p.type === "year")?.value || "2026";
+  const m = parts.find((p) => p.type === "month")?.value || "01";
+  const d = parts.find((p) => p.type === "day")?.value || "01";
+  return `${y}-${m}-${d}`;
+}
+
 export interface TeamWithClub extends TeamRow {
   club_name: string;
   club_slug: string;
@@ -46,13 +60,18 @@ export function recomputeDivisionStandings(divisionId: number) {
   const teams = db.prepare("SELECT * FROM teams WHERE division_id = ?").all(divisionId) as unknown as TeamRow[];
   if (teams.length === 0) return;
 
+  const today = pacificTodayIso();
   const matches = db
     .prepare(
       `SELECT * FROM matches
-       WHERE division_id = ? AND status = 'final' AND home_score IS NOT NULL AND away_score IS NOT NULL
+       WHERE division_id = ?
+         AND status = 'final'
+         AND home_score IS NOT NULL
+         AND away_score IS NOT NULL
+         AND (local_date IS NULL OR local_date <= ?)
        ORDER BY COALESCE(kickoff_utc, local_date, '') ASC, id ASC`
     )
-    .all(divisionId) as unknown as MatchRow[];
+    .all(divisionId, today) as unknown as MatchRow[];
 
   if (matches.length > 0) {
     const stats = new Map<

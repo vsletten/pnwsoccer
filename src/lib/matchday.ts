@@ -225,11 +225,12 @@ export function getMatchdayHubData(): MatchdayHubData {
            AND m.home_score IS NOT NULL
            AND m.away_score IS NOT NULL
            AND m.local_date >= ?
+           AND m.local_date <= ?
            AND (COALESCE(hc.is_wa, 0) = 1 OR COALESCE(ac.is_wa, 0) = 1)
          ORDER BY m.local_date DESC, l.priority ASC, m.id DESC
          LIMIT 200`
       )
-      .all(recentStart)
+      .all(recentStart, today)
   );
 
   // 1. Marquee Top-of-the-Table Clashes from the active weekend (or next 7 days fallback)

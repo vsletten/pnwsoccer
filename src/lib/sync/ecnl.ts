@@ -1,7 +1,7 @@
 import { getDb, slugify, type LeagueRow } from "../db";
 import { resolveOrCreateClub, normalizeAgeGroup } from "../wa-clubs";
 import { lookupVenueCoords } from "../venues";
-import { recomputeDivisionStandings } from "../standings";
+import { pacificTodayIso, recomputeDivisionStandings } from "../standings";
 
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -205,10 +205,12 @@ export async function syncEcnl(): Promise<{ teams: number; matches: number; mess
               m.awayteamscore !== null &&
               m.awayteamscore !== undefined;
 
-            // TGS sometimes stores 0-0 for future matches; treat as final only if gameDate is in the past OR score > 0 OR flagText indicates played
+            // TGS sometimes stores 0-0 for future matches; never treat future dates as final
+            const isFutureDate = Boolean(localDate && localDate > pacificTodayIso());
             const matchDateObj = localDate ? new Date(`${localDate}T23:59:59Z`) : null;
             const isPast = matchDateObj ? matchDateObj.getTime() <= Date.now() : false;
             const isFinal =
+              !isFutureDate &&
               hasScores &&
               (isPast || (m.hometeamscore ?? 0) > 0 || (m.awayteamscore ?? 0) > 0 || /final|box score/i.test(m.flagText || ""));
 

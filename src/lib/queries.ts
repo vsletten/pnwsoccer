@@ -1,5 +1,5 @@
 import { getDb, type ClubRow, type DivisionRow, type LeagueRow, type MatchRow, type SyncRunRow } from "./db";
-import { computeWhatsAtStake, type TeamWithClub, type WhatsAtStakeScenario } from "./standings";
+import { computeWhatsAtStake, pacificTodayIso, type TeamWithClub, type WhatsAtStakeScenario } from "./standings";
 import { getTeamScoutSummary, type TeamScoutSummary } from "./scout";
 
 /** Convert Node 22 node:sqlite null-prototype rows into plain objects safe for Next.js RSC serialization. */
@@ -184,7 +184,7 @@ export function getClubDirectory(): ClubDirectoryItem[] {
 
 export function getFeaturedUpcomingMatches(limit = 8): EnrichedMatch[] {
   const db = getDb();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = pacificTodayIso();
   const upcoming = plainAll<EnrichedMatch>(
     db
       .prepare(
@@ -202,25 +202,26 @@ export function getFeaturedUpcomingMatches(limit = 8): EnrichedMatch[] {
     db
       .prepare(
         `${ENRICHED_MATCH_SQL}
-         WHERE m.status = 'final' AND (hc.is_wa = 1 OR ac.is_wa = 1)
+         WHERE m.status = 'final' AND (m.local_date IS NULL OR m.local_date <= ?) AND (hc.is_wa = 1 OR ac.is_wa = 1)
          ORDER BY m.local_date DESC, m.id DESC
          LIMIT ?`
       )
-      .all(limit)
+      .all(today, limit)
   );
 }
 
 export function getRecentWaResults(limit = 8): EnrichedMatch[] {
   const db = getDb();
+  const today = pacificTodayIso();
   return plainAll<EnrichedMatch>(
     db
       .prepare(
         `${ENRICHED_MATCH_SQL}
-         WHERE m.status = 'final' AND (hc.is_wa = 1 OR ac.is_wa = 1)
+         WHERE m.status = 'final' AND (m.local_date IS NULL OR m.local_date <= ?) AND (hc.is_wa = 1 OR ac.is_wa = 1)
          ORDER BY m.local_date DESC, m.id DESC
          LIMIT ?`
       )
-      .all(limit)
+      .all(today, limit)
   );
 }
 
@@ -240,7 +241,7 @@ export function getClubDetail(slug: string) {
       .all(club.id)
   );
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = pacificTodayIso();
 
   const upcomingMatches = plainAll<EnrichedMatch>(
     db
@@ -257,11 +258,11 @@ export function getClubDetail(slug: string) {
     db
       .prepare(
         `${ENRICHED_MATCH_SQL}
-         WHERE (m.home_club_id = ? OR m.away_club_id = ?) AND m.status = 'final'
+         WHERE (m.home_club_id = ? OR m.away_club_id = ?) AND m.status = 'final' AND (m.local_date IS NULL OR m.local_date <= ?)
          ORDER BY COALESCE(m.local_date, '0000-00-00') DESC, m.id DESC
          LIMIT 24`
       )
-      .all(club.id, club.id)
+      .all(club.id, club.id, today)
   );
 
   const totals = teams.reduce(

@@ -745,8 +745,8 @@ export function getStarfireHubData() {
     .map((r) => plain<EnrichedMatch>(r));
 
   const recentResults = db
-    .prepare(`${baseMatchSql} AND m.status = 'final' ORDER BY m.local_date DESC, m.id DESC LIMIT 20`)
-    .all()
+    .prepare(`${baseMatchSql} AND m.status = 'final' AND (m.local_date IS NULL OR m.local_date <= ?) ORDER BY m.local_date DESC, m.id DESC LIMIT 20`)
+    .all(today)
     .map((r) => plain<EnrichedMatch>(r));
 
   const counts = db
