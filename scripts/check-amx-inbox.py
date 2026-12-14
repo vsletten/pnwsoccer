@@ -87,7 +87,7 @@ def main() -> int:
         except imaplib.IMAP4.error:
             client.login(local_part, password)
 
-        client.select("INBOX", readonly=True)
+        client.select("INBOX", readonly=not args.mark_seen)
         typ, data = client.uid("search", None, "ALL")
         if typ != "OK" or not data or not data[0]:
             print("NO_NEW_MAIL" if args.new_only else f"Inbox for {address} is empty.")
@@ -95,6 +95,19 @@ def main() -> int:
 
         all_uids = [int(u) for u in data[0].split()]
         max_uid = max(all_uids) if all_uids else last_seen_uid
+
+        def ack_uids(uids: list[int]) -> None:
+            if not uids:
+                return
+            uid_set = ",".join(str(u) for u in uids)
+            client.uid("store", uid_set, "+FLAGS.SILENT", r"(\Seen $AmxHandled)")
+
+        if args.mark_seen and last_seen_uid > 0:
+            # Ensure previously seen UIDs are also flagged $AmxHandled so AMX backpressure clears.
+            t_un, d_un = client.uid("search", None, "UNDELETED", "UNKEYWORD", "$AmxHandled")
+            if t_un == "OK" and d_un and d_un[0]:
+                stale_unhandled = [int(u) for u in d_un[0].split() if int(u) <= last_seen_uid]
+                ack_uids(stale_unhandled)
 
         if args.new_only:
             target_uids = [u for u in all_uids if u > last_seen_uid][-args.limit :]
@@ -127,9 +140,12 @@ def main() -> int:
                     print(f"    {line}")
             print()
 
-        if args.mark_seen and max_uid > last_seen_uid:
-            args.state.parent.mkdir(parents=True, exist_ok=True)
-            args.state.write_text(json.dumps({"last_seen_uid": max_uid}, indent=2) + "\n", encoding="utf-8")
+        if args.mark_seen:
+            ack_uids(target_uids)
+            new_watermark = max(last_seen_uid, max(target_uids))
+            if new_watermark > last_seen_uid:
+                args.state.parent.mkdir(parents=True, exist_ok=True)
+                args.state.write_text(json.dumps({"last_seen_uid": new_watermark}, indent=2) + "\n", encoding="utf-8")
 
     return 0
 
