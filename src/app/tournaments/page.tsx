@@ -34,9 +34,15 @@ export default function TournamentsPage() {
       item: {
         "@type": "SportsEvent",
         name: t.name,
+        url: `https://pnwsoccer.ai/tournaments#${t.slug}`,
         startDate: t.start_date,
         endDate: t.end_date,
+        eventStatus: "https://schema.org/EventScheduled",
         eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        image: [
+          "https://pnwsoccer.ai/opengraph-image",
+          "https://pnwsoccer.ai/icons/icon-512.png",
+        ],
         location: {
           "@type": "Place",
           name: t.venue_name,
@@ -46,6 +52,15 @@ export default function TournamentsPage() {
             addressRegion: t.state,
             addressCountry: "US",
           },
+        },
+        performer: {
+          "@type": "SportsOrganization",
+          name: t.host_name,
+          ...(t.host_club_slug
+            ? { url: `https://pnwsoccer.ai/clubs/${t.host_club_slug}` }
+            : t.website_url
+              ? { url: t.website_url }
+              : {}),
         },
         organizer: {
           "@type": "Organization",

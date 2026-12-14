@@ -269,8 +269,9 @@ export function TournamentsClient({ tournaments }: TournamentsClientProps) {
               const isConfirmed = t.date_confidence === "confirmed";
               return (
                 <article
+                  id={t.slug}
                   key={t.slug}
-                  className={`glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4 transition ${
+                  className={`scroll-mt-24 glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4 transition ${
                     t.is_starfire ? "border-amber-500/25 hover:border-amber-400/50" : "hover:border-emerald-500/40"
                   }`}
                 >
