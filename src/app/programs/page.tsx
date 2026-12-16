@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import { ELITE_PROGRAMS, SHOWCASE_EVENTS_2026_27, WA_PYRAMID_TIERS } from "@/lib/programs";
+import { PathwayMapSection, SeasonCycleDiagram } from "@/components/PathwaysDiagrams";
 import { ProgramsClient } from "@/components/ProgramsClient";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +68,9 @@ export default function ProgramsPage() {
           </div>
         </div>
       </section>
+
+      {/* Interactive Pathway Architecture & Age-Cutoff Diagrams */}
+      <PathwayMapSection />
 
       {/* Deep-Dive Program Cards: WYS EPD & WPL Academy */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -170,6 +174,9 @@ export default function ProgramsPage() {
           );
         })}
       </section>
+
+      {/* 2026–27 Annual Rhythm Swimlane Diagram */}
+      <SeasonCycleDiagram events={SHOWCASE_EVENTS_2026_27} />
 
       {/* Interactive 2026–27 Showcase & ID Calendar */}
       <ProgramsClient events={SHOWCASE_EVENTS_2026_27} />
