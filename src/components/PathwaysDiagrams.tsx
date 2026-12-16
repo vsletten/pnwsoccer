@@ -102,7 +102,7 @@ const NODE_DETAILS: Record<string, NodeDetail> = {
 
 const FILTER_NOTES: Record<PathwayFilter, string> = {
   all: "Click any node to inspect how Washington's weekly club leagues and parallel state selection programs connect.",
-  boys: "Boys can climb through RCL/WPL into MLS NEXT or ECNL/RL NW — and add WYS EPD or WPL Academy without leaving their club.",
+  boys: "Boys progress from RCL → ECNL / RL NW or WPL → MLS NEXT — and can add WYS EPD or WPL Academy without leaving their club.",
   girls:
     "Girls Tier 1 national club play in WA centers on ECNL / ECNL RL NW alongside RCL & WPL, with full access to both WYS EPD and WPL Academy.",
   supplemental:
@@ -173,7 +173,7 @@ export function PathwayMapSection() {
             viewBox="0 0 960 476"
             className="w-full min-w-[760px] h-auto select-none"
             role="img"
-            aria-label="Diagram showing Washington youth soccer weekly club pyramid (Grassroots, RCL, WPL, MLS NEXT, ECNL) alongside parallel supplemental selection programs (WYS EPD and WPL Academy)"
+            aria-label="Diagram showing Washington youth soccer weekly club pyramid (Grassroots, RCL to ECNL, WPL to MLS NEXT) alongside parallel supplemental selection programs (WYS EPD and WPL Academy)"
           >
             <defs>
               <linearGradient id="bgClubZone" x1="0" y1="0" x2="0" y2="1">
@@ -286,54 +286,37 @@ export function PathwayMapSection() {
 
             {/* Club Pyramid Vertical Arrows */}
             <g opacity={filter === "supplemental" ? 0.25 : 0.88}>
-              {/* Grassroots -> RCL & WPL */}
+              {/* Grassroots -> RCL (left) & WPL (right) */}
               <line x1="154" y1="388" x2="154" y2="349" stroke="#38bdf8" strokeWidth="1.8" markerEnd="url(#arrowCyan)" />
               <line x1="422" y1="388" x2="422" y2="349" stroke="#38bdf8" strokeWidth="1.8" markerEnd="url(#arrowCyan)" />
 
-              {/* RCL -> MLS NEXT & ECNL */}
+              {/* RCL -> ECNL & ECNL RL NW (left column) */}
+              <line x1="154" y1="262" x2="154" y2="223" stroke="#34d399" strokeWidth="1.8" markerEnd="url(#arrowEmerald)" />
+
+              {/* WPL -> MLS NEXT (right column) */}
               <line
-                x1="154"
+                x1="422"
                 y1="262"
-                x2="154"
+                x2="422"
                 y2="223"
                 stroke="#34d399"
                 strokeWidth="1.8"
                 opacity={filter === "girls" ? 0.25 : 1}
                 markerEnd="url(#arrowEmerald)"
               />
-              <path
-                d="M 220 262 C 250 241, 310 241, 355 223"
-                fill="none"
-                stroke="#34d399"
-                strokeWidth="1.6"
-                strokeDasharray="3 3"
-                markerEnd="url(#arrowEmerald)"
-              />
-
-              {/* WPL -> ECNL & MLS NEXT */}
-              <line x1="422" y1="262" x2="422" y2="223" stroke="#34d399" strokeWidth="1.8" markerEnd="url(#arrowEmerald)" />
-              <path
-                d="M 355 262 C 315 241, 260 241, 215 223"
-                fill="none"
-                stroke="#34d399"
-                strokeWidth="1.6"
-                strokeDasharray="3 3"
-                opacity={filter === "girls" ? 0.25 : 1}
-                markerEnd="url(#arrowEmerald)"
-              />
 
               {/* Tier 1 -> Outcomes */}
+              <line x1="154" y1="136" x2="154" y2="105" stroke="#34d399" strokeWidth="1.8" markerEnd="url(#arrowEmerald)" />
               <line
-                x1="154"
+                x1="422"
                 y1="136"
-                x2="154"
+                x2="422"
                 y2="105"
                 stroke="#34d399"
                 strokeWidth="1.8"
                 opacity={filter === "girls" ? 0.25 : 1}
                 markerEnd="url(#arrowEmerald)"
               />
-              <line x1="422" y1="136" x2="422" y2="105" stroke="#34d399" strokeWidth="1.8" markerEnd="url(#arrowEmerald)" />
             </g>
 
             {/* TOP OUTCOMES BOX */}
@@ -360,11 +343,11 @@ export function PathwayMapSection() {
               </text>
             </g>
 
-            {/* TIER 1: MLS NEXT */}
+            {/* TIER 1 (Left, above RCL): ECNL & ECNL RL */}
             <g
               className="cursor-pointer transition-opacity"
-              opacity={nodeOpacity("mls-next")}
-              onClick={() => setSelectedId("mls-next")}
+              opacity={nodeOpacity("ecnl")}
+              onClick={() => setSelectedId("ecnl")}
             >
               <rect
                 x="28"
@@ -373,29 +356,29 @@ export function PathwayMapSection() {
                 height="84"
                 rx="12"
                 fill="#0d1b2f"
-                stroke={selectedId === "mls-next" ? "#34d399" : "rgba(16,185,129,0.45)"}
-                strokeWidth={selectedId === "mls-next" ? "2.2" : "1.3"}
+                stroke={selectedId === "ecnl" ? "#34d399" : "rgba(16,185,129,0.45)"}
+                strokeWidth={selectedId === "ecnl" ? "2.2" : "1.3"}
               />
               <rect x="28" y="136" width="252" height="4" rx="2" fill="#10b981" />
               <text x="42" y="158" fill="#34d399" fontSize="10" fontWeight="800" letterSpacing="0.8">
-                TIER 1 · BOYS U13–U19
+                TIER 1 · BOYS &amp; GIRLS U13–U19
               </text>
               <text x="42" y="178" fill="#ffffff" fontSize="15" fontWeight="800">
-                MLS NEXT
+                ECNL &amp; ECNL RL NW
               </text>
               <text x="42" y="196" fill="#cbd5e1" fontSize="11">
-                Pro Pathway (Sounders FC)
+                WA / OR / ID / UT Conference
               </text>
               <text x="42" y="211" fill="#94a3b8" fontSize="10.5">
-                &amp; Academy Div (WA Clubs)
+                Crossfire, Eastside, PacNW, SU, WPFC
               </text>
             </g>
 
-            {/* TIER 1: ECNL & ECNL RL */}
+            {/* TIER 1 (Right, above WPL): MLS NEXT */}
             <g
               className="cursor-pointer transition-opacity"
-              opacity={nodeOpacity("ecnl")}
-              onClick={() => setSelectedId("ecnl")}
+              opacity={nodeOpacity("mls-next")}
+              onClick={() => setSelectedId("mls-next")}
             >
               <rect
                 x="296"
@@ -404,21 +387,21 @@ export function PathwayMapSection() {
                 height="84"
                 rx="12"
                 fill="#0d1b2f"
-                stroke={selectedId === "ecnl" ? "#34d399" : "rgba(16,185,129,0.45)"}
-                strokeWidth={selectedId === "ecnl" ? "2.2" : "1.3"}
+                stroke={selectedId === "mls-next" ? "#34d399" : "rgba(16,185,129,0.45)"}
+                strokeWidth={selectedId === "mls-next" ? "2.2" : "1.3"}
               />
               <rect x="296" y="136" width="252" height="4" rx="2" fill="#10b981" />
               <text x="310" y="158" fill="#34d399" fontSize="10" fontWeight="800" letterSpacing="0.8">
-                TIER 1 · BOYS &amp; GIRLS U13–U19
+                TIER 1 · BOYS U13–U19
               </text>
               <text x="310" y="178" fill="#ffffff" fontSize="15" fontWeight="800">
-                ECNL &amp; ECNL RL NW
+                MLS NEXT
               </text>
               <text x="310" y="196" fill="#cbd5e1" fontSize="11">
-                WA / OR / ID / UT Conference
+                Pro Pathway (Sounders FC)
               </text>
               <text x="310" y="211" fill="#94a3b8" fontSize="10.5">
-                Crossfire, Eastside, PacNW, SU, WPFC
+                &amp; Academy Div (WA Clubs)
               </text>
             </g>
 
