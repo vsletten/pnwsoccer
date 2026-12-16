@@ -26,15 +26,17 @@ export function ClubPicker({ clubs }: ClubPickerProps) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return clubs.filter((c) => {
-      if (waOnly && !c.is_wa) return false;
-      if (leagueFilter !== "all" && !c.league_slugs.includes(leagueFilter)) return false;
-      if (q) {
-        const hay = `${c.name} ${c.short_name} ${c.city} ${c.region} ${c.leagues.join(" ")}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    return clubs
+      .filter((c) => {
+        if (waOnly && !c.is_wa) return false;
+        if (leagueFilter !== "all" && !c.league_slugs.includes(leagueFilter)) return false;
+        if (q) {
+          const hay = `${c.name} ${c.short_name} ${c.city} ${c.region} ${c.leagues.join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base", numeric: true }));
   }, [clubs, query, leagueFilter, waOnly]);
 
   const totalTeamsShown = useMemo(
