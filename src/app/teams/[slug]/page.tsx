@@ -6,6 +6,7 @@ import { getTeamDetail } from "@/lib/queries";
 import { ClubBadge } from "@/components/ClubBadge";
 import { FormPills, LeaguePill } from "@/components/LeaguePill";
 import { SponsorSlot } from "@/components/SponsorSlot";
+import { PageShareBar } from "@/components/PageShareBar";
 import { TeamTrackerClient } from "@/components/TeamTrackerClient";
 
 export const dynamic = "force-dynamic";
@@ -104,6 +105,8 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
             {team.club_name} Hub
           </Link>
         </div>
+
+        <PageShareBar path={`/teams/${team.slug}`} title={team.name} campaign="team" compact />
 
         {/* Same-club age group quick switcher */}
         {sameTrackSiblings.length > 1 && (

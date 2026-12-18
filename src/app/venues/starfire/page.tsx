@@ -14,6 +14,7 @@ import { getStarfireHubData } from "@/lib/tournaments";
 import { StarfireWeatherWidget } from "@/components/StarfireWeatherWidget";
 import { ClubBadge } from "@/components/ClubBadge";
 import { LeaguePill } from "@/components/LeaguePill";
+import { PageShareBar } from "@/components/PageShareBar";
 import { SponsorSlot } from "@/components/SponsorSlot";
 
 export const dynamic = "force-dynamic";
@@ -91,14 +92,21 @@ export default function StarfireVenuePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(starfireJsonLd) }}
       />
-      <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
-        <Link href="/venues" className="text-slate-400 hover:text-emerald-300 inline-flex items-center gap-1">
-          <ArrowLeft className="w-3.5 h-3.5" /> All PNW Soccer Venues
-        </Link>
-        <span className="text-slate-700">·</span>
-        <Link href="/tournaments" className="text-slate-400 hover:text-cyan-300 inline-flex items-center gap-1">
-          PNW Tournaments
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+          <Link href="/venues" className="text-slate-400 hover:text-emerald-300 inline-flex items-center gap-1">
+            <ArrowLeft className="w-3.5 h-3.5" /> All PNW Soccer Venues
+          </Link>
+          <span className="text-slate-700">·</span>
+          <Link href="/tournaments" className="text-slate-400 hover:text-cyan-300 inline-flex items-center gap-1">
+            PNW Tournaments
+          </Link>
+          <span className="text-slate-700">·</span>
+          <Link href="/regions/seattle" className="text-emerald-400 hover:underline">
+            Seattle &amp; South King Hub
+          </Link>
+        </div>
+        <PageShareBar path="/venues/starfire" title="Starfire Sports Complex Hub (Tukwila, WA)" campaign="venue_starfire" compact />
       </div>
 
       {/* Starfire Hero */}
@@ -227,7 +235,11 @@ export default function StarfireVenuePage() {
                     {t.date_confidence === "confirmed" ? "Confirmed" : "Annual Window"}
                   </span>
                 </div>
-                <h3 className="font-bold text-white text-base mt-1.5">{t.name}</h3>
+                <h3 className="font-bold text-white text-base mt-1.5">
+                  <Link href={`/tournaments/${t.slug}`} className="hover:text-amber-300 transition">
+                    {t.name}
+                  </Link>
+                </h3>
                 <div className="text-xs text-slate-400 mt-1">
                   {t.host_name} · {t.age_groups} ({t.genders}) · {t.level}
                 </div>

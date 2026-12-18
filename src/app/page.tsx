@@ -8,6 +8,7 @@ import {
   getRecentWaResults,
 } from "@/lib/queries";
 import { getAllTournaments } from "@/lib/tournaments";
+import { SOCCER_REGIONS } from "@/lib/regions";
 import { lookupVenueGuide } from "@/lib/venues";
 import { ClubPicker } from "@/components/ClubPicker";
 import { ClubBadge } from "@/components/ClubBadge";
@@ -93,7 +94,7 @@ export default function HomePage() {
                   endDate: t.end_date,
                   eventStatus: "https://schema.org/EventScheduled",
                   eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-                  url: `https://pnwsoccer.ai/tournaments#${t.slug}`,
+                  url: `https://pnwsoccer.ai/tournaments/${t.slug}`,
                   image: ["https://pnwsoccer.ai/opengraph-image"],
                   description: t.summary,
                   location: {
@@ -106,10 +107,21 @@ export default function HomePage() {
                       addressCountry: "US",
                     },
                   },
+                  performer: {
+                    "@type": "SportsOrganization",
+                    name: t.host_name,
+                    url: t.host_club_slug
+                      ? `https://pnwsoccer.ai/clubs/${t.host_club_slug}`
+                      : t.website_url || `https://pnwsoccer.ai/tournaments/${t.slug}`,
+                  },
                   organizer: {
                     "@type": "Organization",
                     name: t.host_name,
-                    ...(t.website_url ? { url: t.website_url } : {}),
+                    url:
+                      t.website_url ||
+                      (t.host_club_slug
+                        ? `https://pnwsoccer.ai/clubs/${t.host_club_slug}`
+                        : `https://pnwsoccer.ai/tournaments/${t.slug}`),
                   },
                 },
               })),
@@ -391,6 +403,65 @@ export default function HomePage() {
             </div>
           </section>
         </div>
+
+        {/* Regional City Hubs & Parent Guides Strip */}
+        <section className="glass-panel rounded-2xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display italic font-extrabold text-2xl text-white">
+                EXPLORE BY CITY &amp; PARENT GUIDES
+              </h2>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Jump straight to your local Washington metro hub or plain-English league, cost, and State Cup guides.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <Link href="/guides" className="text-emerald-400 hover:underline">
+                All Parent Guides →
+              </Link>
+              <span className="text-slate-700">·</span>
+              <Link href="/regions" className="text-cyan-300 hover:underline">
+                All WA Regions →
+              </Link>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <Link
+              href="/guides/ecnl-vs-mls-next-vs-rcl"
+              className="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-emerald-400/45 p-3.5 transition"
+            >
+              <div className="font-bold text-emerald-300">ECNL vs. MLS NEXT vs. RCL vs. WPL →</div>
+              <p className="text-slate-400 mt-1">Travel load, high school soccer rules &amp; pathway tiers in WA.</p>
+            </Link>
+            <Link
+              href="/guides/cost-guide"
+              className="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-cyan-400/45 p-3.5 transition"
+            >
+              <div className="font-bold text-cyan-300">Washington Youth Soccer Cost Guide →</div>
+              <p className="text-slate-400 mt-1">True all-in budgets, uniform cycles &amp; financial aid timelines.</p>
+            </Link>
+            <Link
+              href="/guides/wa-state-cup"
+              className="rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-400/45 p-3.5 transition"
+            >
+              <div className="font-bold text-amber-300">WA State Cup &amp; Qualifying Guide →</div>
+              <p className="text-slate-400 mt-1">WYS Championship, Presidents, Founders Cup &amp; Starfire finals.</p>
+            </Link>
+          </div>
+
+          <div className="flex flex-wrap gap-2 pt-1">
+            {SOCCER_REGIONS.map((region) => (
+              <Link
+                key={region.slug}
+                href={`/regions/${region.slug}`}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900/85 border border-slate-800 text-slate-200 hover:border-emerald-400/50 hover:text-emerald-300 transition"
+              >
+                {region.shortName} Youth Soccer
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

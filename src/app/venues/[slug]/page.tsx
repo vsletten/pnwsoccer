@@ -14,11 +14,13 @@ import {
   Trophy,
 } from "lucide-react";
 import { getVenueHubData } from "@/lib/venues-queries";
-import { googleMapsUrl } from "@/lib/venues";
+import { getVenueLogistics, googleMapsUrl } from "@/lib/venues";
+import { SOCCER_REGIONS } from "@/lib/regions";
 import { VenueWeatherWidget } from "@/components/VenueWeatherWidget";
 import { ClubBadge } from "@/components/ClubBadge";
 import { LeaguePill } from "@/components/LeaguePill";
 import { MatchShareButtons } from "@/components/MatchShareButtons";
+import { PageShareBar } from "@/components/PageShareBar";
 import { SponsorSlot } from "@/components/SponsorSlot";
 
 export const dynamic = "force-dynamic";
@@ -90,6 +92,8 @@ export default async function VenueDetailPage({
 
   const { venue, upcomingMatches, recentResults, upcomingTournaments, totalTrackedMatches } = data;
   const mapHref = googleMapsUrl(venue.name, null, venue.address);
+  const logistics = getVenueLogistics(venue);
+  const regionHub = SOCCER_REGIONS.find((r) => r.matchRegions.includes(venue.region));
 
   const venueJsonLd = {
     "@context": "https://schema.org",
@@ -130,12 +134,25 @@ export default async function VenueDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(venueJsonLd) }}
       />
 
-      <Link
-        href="/venues"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-emerald-300 transition"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to All PNW Soccer Venues
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <Link
+            href="/venues"
+            className="inline-flex items-center gap-1.5 text-slate-400 hover:text-emerald-300 transition"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> All PNW Soccer Venues
+          </Link>
+          {regionHub && (
+            <>
+              <span className="text-slate-700">·</span>
+              <Link href={`/regions/${regionHub.slug}`} className="text-cyan-300 hover:underline">
+                {regionHub.shortName} Soccer Hub
+              </Link>
+            </>
+          )}
+        </div>
+        <PageShareBar path={`/venues/${venue.slug}`} title={`${venue.name} Field Guide`} campaign="venue" compact />
+      </div>
 
       {/* Hero */}
       <section className="glass-panel rounded-2xl p-5 sm:p-7 relative overflow-hidden">
@@ -232,11 +249,42 @@ export default async function VenueDetailPage({
         lng={venue.lng}
       />
 
-      {/* 3 Practical Parent Game-Day Intel Cards */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* Structured Matchday Logistics (Parking Fee, Overflow, Restrooms, Food) */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="glass-panel rounded-2xl p-4 space-y-1.5 border-amber-500/20">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+            <Car className="w-3.5 h-3.5" /> Parking Fee &amp; Payment
+          </div>
+          <p className="text-xs text-slate-200 leading-relaxed">{logistics.parkingFee}</p>
+        </div>
+
+        <div className="glass-panel rounded-2xl p-4 space-y-1.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+            <MapPin className="w-3.5 h-3.5" /> Overflow &amp; Arrival
+          </div>
+          <p className="text-xs text-slate-200 leading-relaxed">{logistics.overflowParking}</p>
+        </div>
+
+        <div className="glass-panel rounded-2xl p-4 space-y-1.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+            <Info className="w-3.5 h-3.5" /> Restrooms &amp; Facilities
+          </div>
+          <p className="text-xs text-slate-200 leading-relaxed">{logistics.restrooms}</p>
+        </div>
+
+        <div className="glass-panel rounded-2xl p-4 space-y-1.5">
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+            <Coffee className="w-3.5 h-3.5" /> Nearby Coffee &amp; Food
+          </div>
+          <p className="text-xs text-slate-200 leading-relaxed">{logistics.foodNearby}</p>
+        </div>
+      </section>
+
+      {/* Practical Parent Field & Arrival Notes */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="glass-panel rounded-2xl p-5 space-y-2">
           <div className="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-            <Car className="w-4 h-4" /> Parking &amp; Arrival
+            <Car className="w-4 h-4" /> Parking &amp; Traffic Notes
           </div>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{venue.parkingTip}</p>
         </div>
@@ -246,13 +294,6 @@ export default async function VenueDetailPage({
             <Info className="w-4 h-4" /> Fields &amp; Sideline Tips
           </div>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{venue.fieldTips}</p>
-        </div>
-
-        <div className="glass-panel rounded-2xl p-5 space-y-2">
-          <div className="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
-            <Coffee className="w-4 h-4" /> Restrooms &amp; Nearby Food
-          </div>
-          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{venue.foodAndRestrooms}</p>
         </div>
       </section>
 
@@ -283,7 +324,11 @@ export default async function VenueDetailPage({
                       {t.age_groups}
                     </span>
                   </div>
-                  <div className="font-bold text-white text-sm mt-1">{t.name}</div>
+                  <h3 className="font-bold text-white text-sm mt-1">
+                    <Link href={`/tournaments/${t.slug}`} className="hover:text-emerald-300 transition">
+                      {t.name}
+                    </Link>
+                  </h3>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">{t.summary}</p>
                 </div>
                 <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">

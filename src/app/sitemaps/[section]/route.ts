@@ -3,6 +3,7 @@ import {
   getClubsSitemapEntries,
   getCoreSitemapEntries,
   getTeamsSitemapEntries,
+  getTournamentsSitemapEntries,
   getVenuesSitemapEntries,
   renderUrlSetXml,
 } from "@/lib/sitemap-xml";
@@ -20,6 +21,9 @@ export async function GET(
   switch (key) {
     case "core":
       entries = getCoreSitemapEntries();
+      break;
+    case "tournaments":
+      entries = getTournamentsSitemapEntries();
       break;
     case "venues":
       entries = getVenuesSitemapEntries();

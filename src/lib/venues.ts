@@ -664,3 +664,80 @@ export function googleMapsUrl(venueName?: string | null, fieldName?: string | nu
   const query = parts.join(" ");
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query + (/\bWA\b|Washington|OR\b|CA\b|BC\b/i.test(query) ? "" : " Washington"))}`;
 }
+
+export interface VenueLogistics {
+  parkingFee: string;
+  overflowParking: string;
+  restrooms: string;
+  foodNearby: string;
+}
+
+const VENUE_LOGISTICS_OVERRIDES: Record<string, Partial<VenueLogistics>> = {
+  starfire: {
+    parkingFee: "$5–$10 on major tournament & State Cup weekends (card/tap or cash at lot entry; regular weekday league evenings typically free or $5)",
+    overflowParking: "Fort Dent / Eastside overflow lot across the Green River pedestrian bridge (add 8–10 min walk to Fields 6–12)",
+    restrooms: "Permanent flush restrooms inside the main Athletic Center and near Field 1 / Stadium, plus portable units along Fields 6–12 on tournament weekends",
+    foodNearby: "Watershed Pub & Kitchen on-site; Westfield Southcenter dining & coffee shops 5 min south",
+  },
+  "marymoor-park": {
+    parkingFee: "$1/day King County Parks parking pass (pay-station kiosk or mobile app; enforced year-round)",
+    overflowParking: "Lot G / East Meadow lots along Marymoor Way (5–8 min walk to turf Fields 1–4)",
+    restrooms: "Permanent park restrooms near the central turf cluster and Velodrome area",
+    foodNearby: "Redmond Town Center & Bear Creek coffee/grocery options 5 min north on SR-520/Redmond Way",
+  },
+  "60-acres": {
+    parkingFee: "Free for regular league play; $5–$10 tournament weekend parking fee (cash/card at entrance)",
+    overflowParking: "South grass overflow along 116th St NE when North/South main lots fill on tournament mornings",
+    restrooms: "Portable restrooms staged between North and South field pods (no indoor clubhouse)",
+    foodNearby: "Redmond / Totem Lake coffee, bakeries & grocery stores 6–8 min away",
+  },
+  "preston-athletic-fields": {
+    parkingFee: "Free on-site paved parking off I-90 Exit 22",
+    overflowParking: "No street overflow; arrive 25 min early on Saturday hour-change waves when lots turn over",
+    restrooms: "Permanent restrooms at the central Eastside FC pavilion between turf fields",
+    foodNearby: "Limited food at Exit 22; Issaquah Highlands & downtown Issaquah coffee/lunch 10 min west on I-90",
+  },
+  "wpfc-complex": {
+    parkingFee: "Free for league matches; tournament weekends may charge a per-car entry fee at 44th St E",
+    overflowParking: "Back gravel perimeter lots near grass fields (single entry/exit creates a 5–10 min exit queue after noon waves)",
+    restrooms: "Permanent restrooms near central clubhouse plus seasonal portables by outer fields",
+    foodNearby: "Seasonal on-site concessions; River Road & downtown Puyallup coffee/groceries 5–8 min away",
+  },
+  "rac-lacey": {
+    parkingFee: "Free city complex parking across North and South lots",
+    overflowParking: "East trailhead / Steilacoom Rd auxiliary lots during multi-field tournaments",
+    restrooms: "Permanent brick restroom buildings near both turf and baseball/soccer hubs",
+    foodNearby: "Marvin Rd / Hawks Prairie coffee, fast-casual & grocery stores 5 min north",
+  },
+  "sozo-sports": {
+    parkingFee: "Free for league days; $5–$10/day on major showcase/tournament weekends (card/cash)",
+    overflowParking: "Upper gravel lots off S 16th Ave — short downhill walk to lower turf pods",
+    restrooms: "Permanent restrooms near the central plaza and tournament HQ",
+    foodNearby: "Seasonal food trucks & concessions on-site; Yakima Valley dining & coffee 8 min north",
+  },
+  "harmony-sports": {
+    parkingFee: "Free for regular league play; $5–$10/day during multi-state tournaments",
+    overflowParking: "Split East/West complex lots off NE 18th St — confirm field # before choosing lot",
+    restrooms: "Permanent restrooms near central concessions plus portable banks near outer grass fields",
+    foodNearby: "NE 162nd Ave / East Vancouver coffee, grocery & quick-bite options 5 min east",
+  },
+};
+
+export function getVenueLogistics(
+  venue: Pick<PnwVenueGuide, "slug" | "parkingTip" | "foodAndRestrooms">
+): VenueLogistics {
+  const custom = VENUE_LOGISTICS_OVERRIDES[venue.slug];
+  const mentionsPaid = /paid|\$\d/i.test(venue.parkingTip);
+  return {
+    parkingFee:
+      custom?.parkingFee ??
+      (mentionsPaid
+        ? "Paid parking applies on major events — bring card/tap or small bills (see arrival notes below)"
+        : "Free public/complex parking for standard league matches (confirm tournament-day fees with host)"),
+    overflowParking:
+      custom?.overflowParking ??
+      "Arrive 20–30 minutes ahead of Saturday wave turnovers; obey posted neighborhood no-parking zones near complex entries.",
+    restrooms: custom?.restrooms ?? venue.foodAndRestrooms,
+    foodNearby: custom?.foodNearby ?? venue.foodAndRestrooms,
+  };
+}

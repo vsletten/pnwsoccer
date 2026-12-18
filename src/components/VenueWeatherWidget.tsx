@@ -77,9 +77,24 @@ export function VenueWeatherWidget({ title, subtitle, lat, lng }: VenueWeatherWi
 
   if (loading) {
     return (
-      <div className="glass-panel rounded-2xl p-5 text-xs text-slate-400">
-        Loading live PNW field conditions (rain, wind &amp; air quality) via Open-Meteo...
-      </div>
+      <section
+        className="glass-panel rounded-2xl p-5 min-h-[212px] flex flex-col justify-between gap-4"
+        aria-busy="true"
+        aria-label={`Loading ${title}`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="space-y-1.5">
+            <div className="h-4 w-48 rounded bg-slate-800/90 animate-pulse" />
+            <div className="h-3 w-36 rounded bg-slate-800/60 animate-pulse" />
+          </div>
+          <span className="text-[11px] text-slate-400">Loading Open-Meteo conditions…</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="rounded-xl bg-slate-900/70 border border-slate-800 p-3.5 h-[116px] animate-pulse" />
+          ))}
+        </div>
+      </section>
     );
   }
 
@@ -97,7 +112,7 @@ export function VenueWeatherWidget({ title, subtitle, lat, lng }: VenueWeatherWi
     null;
 
   return (
-    <section className="glass-panel rounded-2xl p-5">
+    <section className="glass-panel rounded-2xl p-5 min-h-[212px]">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-display italic font-extrabold text-xl text-white flex items-center gap-2 uppercase">

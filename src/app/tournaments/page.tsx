@@ -26,50 +26,64 @@ export default function TournamentsPage() {
   const confirmedUpcoming = tournaments.filter((t) => t.end_date >= today && t.date_confidence === "confirmed");
   const eventsJsonLd = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "2026–27 Pacific Northwest Youth Soccer Tournaments",
-    itemListElement: confirmedUpcoming.map((t, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      item: {
-        "@type": "SportsEvent",
-        name: t.name,
-        url: `https://pnwsoccer.ai/tournaments#${t.slug}`,
-        startDate: t.start_date,
-        endDate: t.end_date,
-        eventStatus: "https://schema.org/EventScheduled",
-        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-        image: [
-          "https://pnwsoccer.ai/opengraph-image",
-          "https://pnwsoccer.ai/icons/icon-512.png",
-        ],
-        location: {
-          "@type": "Place",
-          name: t.venue_name,
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: t.city,
-            addressRegion: t.state,
-            addressCountry: "US",
+    "@graph": [
+      {
+        "@type": "ItemList",
+        name: "2026–27 Pacific Northwest Youth Soccer Tournaments",
+        itemListElement: confirmedUpcoming.map((t, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          item: {
+            "@type": "SportsEvent",
+            name: t.name,
+            sport: "Soccer",
+            url: `https://pnwsoccer.ai/tournaments/${t.slug}`,
+            startDate: t.start_date,
+            endDate: t.end_date,
+            eventStatus: "https://schema.org/EventScheduled",
+            eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+            image: [
+              "https://pnwsoccer.ai/opengraph-image",
+              "https://pnwsoccer.ai/icons/icon-512.png",
+            ],
+            location: {
+              "@type": "Place",
+              name: t.venue_name,
+              address: {
+                "@type": "PostalAddress",
+                addressLocality: t.city,
+                addressRegion: t.state,
+                addressCountry: "US",
+              },
+            },
+            performer: {
+              "@type": "SportsOrganization",
+              name: t.host_name,
+              url: t.host_club_slug
+                ? `https://pnwsoccer.ai/clubs/${t.host_club_slug}`
+                : t.website_url || `https://pnwsoccer.ai/tournaments/${t.slug}`,
+            },
+            organizer: {
+              "@type": "Organization",
+              name: t.host_name,
+              url:
+                t.website_url ||
+                (t.host_club_slug
+                  ? `https://pnwsoccer.ai/clubs/${t.host_club_slug}`
+                  : `https://pnwsoccer.ai/tournaments/${t.slug}`),
+            },
+            description: t.summary,
           },
-        },
-        performer: {
-          "@type": "SportsOrganization",
-          name: t.host_name,
-          ...(t.host_club_slug
-            ? { url: `https://pnwsoccer.ai/clubs/${t.host_club_slug}` }
-            : t.website_url
-              ? { url: t.website_url }
-              : {}),
-        },
-        organizer: {
-          "@type": "Organization",
-          name: t.host_name,
-          ...(t.website_url ? { url: t.website_url } : {}),
-        },
-        description: t.summary,
+        })),
       },
-    })),
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "PNW Soccer", item: "https://pnwsoccer.ai/" },
+          { "@type": "ListItem", position: 2, name: "Tournaments", item: "https://pnwsoccer.ai/tournaments" },
+        ],
+      },
+    ],
   };
 
   return (

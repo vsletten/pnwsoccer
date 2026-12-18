@@ -7,6 +7,7 @@ export function GET() {
   const latestSync = getLatestSyncIso();
   const xml = renderSitemapIndexXml([
     { loc: `${SITE_BASE}/sitemaps/core.xml`, lastmod: latestSync },
+    { loc: `${SITE_BASE}/sitemaps/tournaments.xml` },
     { loc: `${SITE_BASE}/sitemaps/venues.xml` },
     { loc: `${SITE_BASE}/sitemaps/clubs.xml`, lastmod: latestSync },
     { loc: `${SITE_BASE}/sitemaps/teams.xml`, lastmod: latestSync },

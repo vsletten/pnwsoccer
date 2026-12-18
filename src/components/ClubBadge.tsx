@@ -25,9 +25,17 @@ const SIZE_CLASSES = {
   lg: "w-16 h-16 text-xl",
 };
 
+const SIZE_PX = {
+  xs: 24,
+  sm: 32,
+  md: 44,
+  lg: 64,
+};
+
 export function ClubBadge({ name, logoUrl, primaryColor = "#10b981", size = "md" }: ClubBadgeProps) {
   const [imgFailed, setImgFailed] = useState(false);
   const cls = SIZE_CLASSES[size];
+  const px = SIZE_PX[size];
 
   if (logoUrl && !imgFailed) {
     return (
@@ -38,8 +46,11 @@ export function ClubBadge({ name, logoUrl, primaryColor = "#10b981", size = "md"
         <img
           src={logoUrl}
           alt={name}
+          width={px}
+          height={px}
           className="w-full h-full object-contain"
           loading="lazy"
+          decoding="async"
           onError={() => setImgFailed(true)}
         />
       </div>

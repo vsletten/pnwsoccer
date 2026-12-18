@@ -7,6 +7,8 @@ import { ClubBadge } from "@/components/ClubBadge";
 import { LeaguePill } from "@/components/LeaguePill";
 import { ClubHubClient } from "@/components/ClubHubClient";
 import { SponsorSlot } from "@/components/SponsorSlot";
+import { PageShareBar } from "@/components/PageShareBar";
+import { SOCCER_REGIONS } from "@/lib/regions";
 import { googleMapsUrl } from "@/lib/venues";
 
 export const dynamic = "force-dynamic";
@@ -66,6 +68,7 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
 
   const { club, teams, upcomingMatches, recentResults, totals } = data;
   const uniqueLeagues = [...new Set(teams.map((t) => t.league_slug))];
+  const regionHub = SOCCER_REGIONS.find((r) => r.matchRegions.includes(club.region));
 
   const clubJsonLd = {
     "@context": "https://schema.org",
@@ -99,12 +102,25 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(clubJsonLd) }}
       />
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-emerald-300 transition"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" /> Back to Washington Club Directory
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-slate-400 hover:text-emerald-300 transition"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Washington Club Directory
+          </Link>
+          {regionHub && (
+            <>
+              <span className="text-slate-700">·</span>
+              <Link href={`/regions/${regionHub.slug}`} className="text-cyan-300 hover:underline">
+                {regionHub.shortName} Soccer Hub
+              </Link>
+            </>
+          )}
+        </div>
+        <PageShareBar path={`/clubs/${club.slug}`} title={`${club.name} Club Hub`} campaign="club" compact />
+      </div>
 
       {/* Club Hero */}
       <section className="glass-panel rounded-2xl p-5 sm:p-7 relative overflow-hidden">

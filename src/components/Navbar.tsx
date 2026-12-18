@@ -125,6 +125,13 @@ const NAV_GROUPS: NavGroup[] = [
         icon: Compass,
         tone: "text-amber-300 bg-amber-500/15 border-amber-500/30",
       },
+      {
+        href: "/regions",
+        label: "Regional & City Hubs",
+        description: "Eastside, Seattle, North/South Sound, Spokane & SW WA",
+        icon: MapPin,
+        tone: "text-cyan-400 bg-cyan-500/15 border-cyan-500/30",
+      },
     ],
     footerTip: {
       text: "Open any team for Opponent Scout, What’s at Stake & .ics feeds",
@@ -169,7 +176,7 @@ const NAV_GROUPS: NavGroup[] = [
     primaryHref: "/tryouts",
     icon: ClipboardCheck,
     align: "right",
-    activePrefixes: ["/tryouts", "/programs"],
+    activePrefixes: ["/tryouts", "/programs", "/guides"],
     items: [
       {
         href: "/tryouts",
@@ -186,9 +193,9 @@ const NAV_GROUPS: NavGroup[] = [
         tone: "text-cyan-400 bg-cyan-500/15 border-cyan-500/30",
       },
       {
-        href: "/tryouts/guide",
-        label: "Parent Decision Guide",
-        description: "Build a custom club evaluation checklist & questions to ask",
+        href: "/guides",
+        label: "Parent Guides (101)",
+        description: "ECNL vs MLS NEXT vs RCL, WA cost guide & State Cup qualifying",
         icon: ClipboardCheck,
         tone: "text-violet-300 bg-violet-500/15 border-violet-500/30",
       },

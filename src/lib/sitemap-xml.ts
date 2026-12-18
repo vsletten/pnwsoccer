@@ -1,4 +1,6 @@
 import { getDb } from "@/lib/db";
+import { SOCCER_REGIONS } from "@/lib/regions";
+import { getAllTournaments } from "@/lib/tournaments";
 import { PNW_VENUES } from "@/lib/venues";
 
 export const SITE_BASE = "https://pnwsoccer.ai";
@@ -73,6 +75,16 @@ export function getCoreSitemapEntries(): SitemapEntry[] {
     { loc: `${SITE_BASE}/tryouts`, changefreq: "weekly", priority: 0.95 },
     { loc: `${SITE_BASE}/tryouts/compare`, changefreq: "weekly", priority: 0.9 },
     { loc: `${SITE_BASE}/tryouts/guide`, changefreq: "monthly", priority: 0.9 },
+    { loc: `${SITE_BASE}/guides`, changefreq: "monthly", priority: 0.9 },
+    { loc: `${SITE_BASE}/guides/ecnl-vs-mls-next-vs-rcl`, changefreq: "monthly", priority: 0.9 },
+    { loc: `${SITE_BASE}/guides/cost-guide`, changefreq: "monthly", priority: 0.9 },
+    { loc: `${SITE_BASE}/guides/wa-state-cup`, changefreq: "monthly", priority: 0.9 },
+    { loc: `${SITE_BASE}/regions`, changefreq: "weekly", priority: 0.9 },
+    ...SOCCER_REGIONS.map((r) => ({
+      loc: `${SITE_BASE}/regions/${r.slug}`,
+      changefreq: "weekly" as const,
+      priority: 0.9,
+    })),
     { loc: `${SITE_BASE}/venues`, changefreq: "weekly", priority: 0.9 },
     { loc: `${SITE_BASE}/tournaments`, changefreq: "weekly", priority: 0.9 },
     { loc: `${SITE_BASE}/programs`, changefreq: "monthly", priority: 0.85 },
@@ -91,6 +103,20 @@ export function getVenuesSitemapEntries(): SitemapEntry[] {
     changefreq: "weekly",
     priority: v.slug === "starfire" ? 0.9 : 0.85,
   }));
+}
+
+export function getTournamentsSitemapEntries(): SitemapEntry[] {
+  try {
+    return getAllTournaments().map((t) => ({
+      loc: `${SITE_BASE}/tournaments/${t.slug}`,
+      lastmod: t.last_verified_at,
+      changefreq: "weekly",
+      priority: t.is_starfire === 1 ? 0.9 : 0.85,
+    }));
+  } catch (err) {
+    console.error("[sitemap/tournaments] Failed to query tournaments:", err);
+    return [];
+  }
 }
 
 export function getClubsSitemapEntries(): SitemapEntry[] {

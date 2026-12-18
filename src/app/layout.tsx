@@ -131,11 +131,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   <Link href="/tryouts/compare" className="text-cyan-300 hover:text-cyan-200 font-medium transition">
                     Compare Clubs
                   </Link>
-                  <Link href="/tryouts/guide" className="text-violet-300 hover:text-violet-200 font-medium transition">
-                    Parent Guide
+                  <Link href="/guides" className="text-violet-300 hover:text-violet-200 font-medium transition">
+                    Parent Guides
+                  </Link>
+                  <Link href="/regions" className="text-cyan-300 hover:text-cyan-200 font-medium transition">
+                    City &amp; Regions
                   </Link>
                   <Link href="/tournaments" className="text-slate-300 hover:text-white font-medium transition">
                     Tournaments
+                  </Link>
+                  <Link href="/tryouts/guide" className="text-slate-300 hover:text-white font-medium transition">
+                    Checklist Tool
                   </Link>
                 </div>
               </div>

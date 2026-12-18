@@ -306,7 +306,12 @@ export function TournamentsClient({ tournaments }: TournamentsClientProps) {
                     {/* Title & Host */}
                     <div>
                       <h3 className="font-display italic font-extrabold text-2xl text-white tracking-tight leading-tight">
-                        {t.name}
+                        <Link
+                          href={`/tournaments/${t.slug}`}
+                          className="hover:text-emerald-300 transition"
+                        >
+                          {t.name}
+                        </Link>
                       </h3>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400 mt-1.5">
                         <span>
@@ -373,6 +378,9 @@ export function TournamentsClient({ tournaments }: TournamentsClientProps) {
                     </div>
 
                     <div className="flex items-center gap-3 text-xs">
+                      <Link href={`/tournaments/${t.slug}`} className="text-emerald-400 hover:underline font-semibold">
+                        Details →
+                      </Link>
                       {t.is_starfire === 1 && (
                         <Link href="/venues/starfire" className="text-amber-300 hover:underline font-semibold">
                           Starfire Guide →
