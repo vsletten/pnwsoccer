@@ -44,6 +44,13 @@ export async function generateMetadata({
       title: `${venue.name} Field Guide | PNW Soccer`,
       description,
       url: `https://pnwsoccer.ai/venues/${venue.slug}`,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${venue.name} — PNW Soccer` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${venue.name} Field Guide | PNW Soccer`,
+      description,
+      images: ["/opengraph-image"],
     },
   };
 }
@@ -86,22 +93,34 @@ export default async function VenueDetailPage({
 
   const venueJsonLd = {
     "@context": "https://schema.org",
-    "@type": "SportsActivityLocation",
-    name: venue.name,
-    url: `https://pnwsoccer.ai/venues/${venue.slug}`,
-    sameAs: [venue.officialUrl],
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: venue.address,
-      addressLocality: venue.city.replace(/,\s*WA$/, ""),
-      addressRegion: venue.state,
-      addressCountry: "US",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: venue.lat,
-      longitude: venue.lng,
-    },
+    "@graph": [
+      {
+        "@type": "SportsActivityLocation",
+        name: venue.name,
+        url: `https://pnwsoccer.ai/venues/${venue.slug}`,
+        sameAs: [venue.officialUrl],
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: venue.address,
+          addressLocality: venue.city.replace(/,\s*WA$/, ""),
+          addressRegion: venue.state,
+          addressCountry: "US",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: venue.lat,
+          longitude: venue.lng,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "PNW Soccer", item: "https://pnwsoccer.ai/" },
+          { "@type": "ListItem", position: 2, name: "Venue Guides", item: "https://pnwsoccer.ai/venues" },
+          { "@type": "ListItem", position: 3, name: venue.name, item: `https://pnwsoccer.ai/venues/${venue.slug}` },
+        ],
+      },
+    ],
   };
 
   return (
@@ -283,6 +302,7 @@ export default async function VenueDetailPage({
                   <a
                     href={`/api/calendar/tournament/${t.slug}`}
                     download={`${t.slug}.ics`}
+                    rel="nofollow"
                     className="inline-flex items-center gap-1 text-cyan-300 hover:underline font-semibold"
                   >
                     <CalendarPlus className="w-3.5 h-3.5" /> .ics

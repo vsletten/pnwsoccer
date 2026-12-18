@@ -20,19 +20,28 @@ export async function generateMetadata({
   if (!detail) {
     return { title: "Team Not Found" };
   }
-  const { team, division } = detail;
+  const { team, division, allMatches } = detail;
   const rankStr = team.rank ? `#${team.rank} in ${division.name}` : division.name;
   const title = `${team.name} (${team.league_short_name}) — Schedule, Standings & Results`;
   const description = `2026–27 schedule, live PPM standings (${rankStr}, ${team.wins}-${team.draws}-${team.losses}, ${team.ppm.toFixed(2)} PPM), match previews, weather, field maps, and .ics calendar feed for ${team.name} (${team.club_name}).`;
+  const isThinOrNonWa = !team.club_is_wa || team.club_slug === "tbd" || allMatches.length < 3;
 
   return {
     title,
     description,
     alternates: { canonical: `/teams/${team.slug}` },
+    ...(isThinOrNonWa ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: `${team.name} — ${team.league_short_name} | PNW Soccer`,
       description,
       url: `https://pnwsoccer.ai/teams/${team.slug}`,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${team.name} — PNW Soccer` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${team.name} — ${team.league_short_name} | PNW Soccer`,
+      description,
+      images: ["/opengraph-image"],
     },
   };
 }
@@ -51,19 +60,31 @@ export default async function TeamPage({ params }: { params: Promise<{ slug: str
 
   const teamJsonLd = {
     "@context": "https://schema.org",
-    "@type": "SportsTeam",
-    name: team.name,
-    sport: "Soccer",
-    url: `https://pnwsoccer.ai/teams/${team.slug}`,
-    memberOf: {
-      "@type": "SportsOrganization",
-      name: `${team.league_name} — ${division.name}`,
-    },
-    parentOrganization: {
-      "@type": "SportsOrganization",
-      name: team.club_name,
-      url: `https://pnwsoccer.ai/clubs/${team.club_slug}`,
-    },
+    "@graph": [
+      {
+        "@type": "SportsTeam",
+        name: team.name,
+        sport: "Soccer",
+        url: `https://pnwsoccer.ai/teams/${team.slug}`,
+        memberOf: {
+          "@type": "SportsOrganization",
+          name: `${team.league_name} — ${division.name}`,
+        },
+        parentOrganization: {
+          "@type": "SportsOrganization",
+          name: team.club_name,
+          url: `https://pnwsoccer.ai/clubs/${team.club_slug}`,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "PNW Soccer", item: "https://pnwsoccer.ai/" },
+          { "@type": "ListItem", position: 2, name: team.club_name, item: `https://pnwsoccer.ai/clubs/${team.club_slug}` },
+          { "@type": "ListItem", position: 3, name: team.name, item: `https://pnwsoccer.ai/teams/${team.slug}` },
+        ],
+      },
+    ],
   };
 
   return (

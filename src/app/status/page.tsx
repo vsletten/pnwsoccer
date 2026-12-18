@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, ShieldAlert, AlertTriangle, Database, Server, ExternalLink, BarChart3 } from "lucide-react";
 import { getSyncStatusData } from "@/lib/queries";
@@ -5,6 +6,13 @@ import { getAudienceSummary } from "@/lib/analytics";
 import { LeaguePill } from "@/components/LeaguePill";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Data Sources & Sync Health",
+  description:
+    "Live upstream sync status across MLS NEXT, ECNL, RCL, and WPL on pnwsoccer.ai, including recent ingestion runs and cookie-free audience stats.",
+  alternates: { canonical: "/status" },
+};
 
 function formatTs(iso?: string | null): string {
   if (!iso) return "Never";

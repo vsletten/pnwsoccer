@@ -365,6 +365,7 @@ export function TournamentsClient({ tournaments }: TournamentsClientProps) {
                       <a
                         href={`/api/calendar/tournament/${t.slug}.ics`}
                         download={`${t.slug}.ics`}
+                        rel="nofollow"
                         className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:border-cyan-400/50 hover:text-cyan-300 text-xs font-semibold transition"
                       >
                         <CalendarPlus className="w-3.5 h-3.5" /> .ics

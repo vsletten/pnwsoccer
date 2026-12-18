@@ -31,10 +31,18 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: `/clubs/${club.slug}` },
+    ...(club.slug === "tbd" || !club.is_wa ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: `${club.name} — 2026–27 Club Hub | PNW Soccer`,
       description,
       url: `https://pnwsoccer.ai/clubs/${club.slug}`,
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${club.name} — PNW Soccer` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${club.name} — 2026–27 Club Hub | PNW Soccer`,
+      description,
+      images: ["/opengraph-image"],
     },
   };
 }
@@ -61,17 +69,28 @@ export default async function ClubPage({ params }: { params: Promise<{ slug: str
 
   const clubJsonLd = {
     "@context": "https://schema.org",
-    "@type": "SportsOrganization",
-    name: club.name,
-    sport: "Soccer",
-    url: `https://pnwsoccer.ai/clubs/${club.slug}`,
-    ...(club.website ? { sameAs: [club.website] } : {}),
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: club.city || club.region,
-      addressRegion: club.state || "WA",
-      addressCountry: "US",
-    },
+    "@graph": [
+      {
+        "@type": "SportsOrganization",
+        name: club.name,
+        sport: "Soccer",
+        url: `https://pnwsoccer.ai/clubs/${club.slug}`,
+        ...(club.website ? { sameAs: [club.website] } : {}),
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: club.city || club.region,
+          addressRegion: club.state || "WA",
+          addressCountry: "US",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "PNW Soccer", item: "https://pnwsoccer.ai/" },
+          { "@type": "ListItem", position: 2, name: club.name, item: `https://pnwsoccer.ai/clubs/${club.slug}` },
+        ],
+      },
+    ],
   };
 
   return (

@@ -59,6 +59,7 @@ export function MatchShareButtons({
         <a
           href={`/api/match-card/${match.id}?download=1`}
           download={`pnwsoccer-match-${match.id}.png`}
+          rel="nofollow"
           className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 hover:bg-cyan-500/25 transition"
           title="Download shareable 1200x630 Matchday Card PNG"
         >
@@ -83,6 +84,7 @@ export function MatchShareButtons({
       <a
         href={`/api/match-card/${match.id}?download=1`}
         download={`pnwsoccer-match-${match.id}.png`}
+        rel="nofollow"
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/25 transition"
         title="Download shareable stadium matchday card PNG"
       >
@@ -92,7 +94,7 @@ export function MatchShareButtons({
       <a
         href={`/api/match-card/${match.id}`}
         target="_blank"
-        rel="noopener noreferrer"
+        rel="nofollow noopener noreferrer"
         className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 text-slate-300 border border-slate-700 hover:border-slate-500 hover:text-white transition"
         title="Preview Matchday Card in new tab"
       >

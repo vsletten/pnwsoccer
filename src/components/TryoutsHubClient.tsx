@@ -596,14 +596,14 @@ export function TryoutsHubClient({ clubs }: TryoutsHubClientProps) {
                         size="md"
                       />
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="flex flex-wrap items-center gap-1.5 font-display italic font-extrabold text-xl sm:text-2xl text-white leading-tight">
                           <Link
                             href={`/clubs/${club.clubSlug}`}
-                            className="font-display italic font-extrabold text-xl sm:text-2xl text-white hover:text-emerald-300 transition leading-tight"
+                            className="hover:text-emerald-300 transition"
                           >
                             {club.clubName}
                           </Link>
-                        </div>
+                        </h3>
                         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-400 mt-0.5">
                           <span className="inline-flex items-center gap-1">
                             <MapPin className="w-3 h-3 text-emerald-400 shrink-0" />
@@ -803,6 +803,7 @@ export function TryoutsHubClient({ clubs }: TryoutsHubClientProps) {
                     <a
                       href={`/api/calendar/tryout/${club.clubSlug}`}
                       download={`${club.clubSlug}-tryouts.ics`}
+                      rel="nofollow"
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 hover:bg-cyan-500/20 transition ml-auto"
                       title="Download .ics tryout window reminder"
                     >

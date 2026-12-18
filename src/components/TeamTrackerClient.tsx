@@ -269,6 +269,7 @@ export function TeamTrackerClient({
         <a
           href={`/api/calendar/${team.slug}`}
           download={`${team.slug}.ics`}
+          rel="nofollow"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/40 hover:bg-cyan-500/25 transition-all"
         >
           <Calendar className="w-4 h-4" />

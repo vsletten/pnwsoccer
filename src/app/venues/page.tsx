@@ -17,8 +17,45 @@ export default function VenuesDirectoryPage() {
   const totalMatches = items.reduce((s, i) => s + i.totalMatches, 0);
   const totalUpcoming = items.reduce((s, i) => s + i.upcomingMatches, 0);
 
+  const venuesJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ItemList",
+        name: "Pacific Northwest & Washington Youth Soccer Complexes",
+        itemListElement: items.map((item, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          item: {
+            "@type": "Place",
+            name: item.venue.name,
+            url: `https://pnwsoccer.ai/venues/${item.venue.slug}`,
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: item.venue.address,
+              addressLocality: item.venue.city.replace(/,\s*WA$/, ""),
+              addressRegion: item.venue.state,
+              addressCountry: "US",
+            },
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "PNW Soccer", item: "https://pnwsoccer.ai/" },
+          { "@type": "ListItem", position: 2, name: "Venue Guides", item: "https://pnwsoccer.ai/venues" },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(venuesJsonLd) }}
+      />
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="max-w-3xl space-y-2.5">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 text-xs font-bold uppercase tracking-wider">

@@ -84,6 +84,7 @@ interface NavDropdownItem {
 interface NavGroup {
   id: "compete" | "fields" | "tryouts";
   label: string;
+  primaryHref: string;
   icon: LucideIcon;
   align?: "left" | "right";
   activePrefixes: string[];
@@ -98,6 +99,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     id: "compete",
     label: "Compete",
+    primaryHref: "/matchday",
     icon: Flame,
     align: "left",
     activePrefixes: ["/matchday", "/leagues", "/clubs", "/teams"],
@@ -132,6 +134,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     id: "fields",
     label: "Fields & Cups",
+    primaryHref: "/venues",
     icon: MapPin,
     align: "left",
     activePrefixes: ["/venues", "/tournaments"],
@@ -163,6 +166,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     id: "tryouts",
     label: "Tryouts & Pathways",
+    primaryHref: "/tryouts",
     icon: ClipboardCheck,
     align: "right",
     activePrefixes: ["/tryouts", "/programs"],
@@ -344,35 +348,48 @@ export function Navbar() {
                   }}
                   onMouseLeave={scheduleClose}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setOpenMenu((cur) => (cur === group.id ? null : group.id))}
-                    aria-expanded={isOpen}
-                    aria-haspopup="menu"
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  <div
+                    className={`flex items-center rounded-lg border transition-colors ${
                       isGroupActive || isOpen
-                        ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                        : "text-slate-200 hover:text-white hover:bg-slate-800/60 border border-transparent"
+                        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+                        : "text-slate-200 hover:text-white hover:bg-slate-800/60 border-transparent"
                     }`}
                   >
-                    <GroupIcon className="w-4 h-4 shrink-0" />
-                    <span>{group.label}</span>
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
-                        isOpen ? "rotate-180 text-emerald-300" : ""
-                      }`}
-                    />
-                  </button>
-
-                  {isOpen && (
-                    <div
-                      role="menu"
-                      onMouseEnter={cancelClose}
-                      onMouseLeave={scheduleClose}
-                      className={`absolute top-full pt-2 w-[340px] z-50 ${
-                        group.align === "right" ? "right-0" : "left-0"
-                      }`}
+                    <Link
+                      href={group.primaryHref}
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center gap-1.5 pl-3 pr-1.5 py-2 text-[13px] font-medium whitespace-nowrap"
                     >
+                      <GroupIcon className="w-4 h-4 shrink-0" />
+                      <span>{group.label}</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setOpenMenu((cur) => (cur === group.id ? null : group.id))}
+                      aria-expanded={isOpen}
+                      aria-haspopup="menu"
+                      aria-label={`Toggle ${group.label} menu`}
+                      className="pr-2.5 pl-1 py-2 cursor-pointer"
+                    >
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
+                          isOpen ? "rotate-180 text-emerald-300" : ""
+                        }`}
+                      />
+                    </button>
+                  </div>
+
+                  <div
+                    role="menu"
+                    aria-hidden={!isOpen}
+                    onMouseEnter={cancelClose}
+                    onMouseLeave={scheduleClose}
+                    className={`absolute top-full pt-2 w-[340px] z-50 transition-opacity duration-150 ${
+                      group.align === "right" ? "right-0" : "left-0"
+                    } ${
+                      isOpen ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"
+                    }`}
+                  >
                       <div className="rounded-2xl bg-[#091426]/98 border border-slate-700/80 shadow-2xl shadow-black/70 backdrop-blur-xl p-2 space-y-1">
                         {group.items.map((item) => {
                           const ItemIcon = item.icon;
@@ -382,6 +399,7 @@ export function Navbar() {
                               key={item.href}
                               href={item.href}
                               role="menuitem"
+                              tabIndex={isOpen ? 0 : -1}
                               onClick={() => setOpenMenu(null)}
                               className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors group/item ${
                                 active
@@ -420,6 +438,7 @@ export function Navbar() {
                             <span className="text-[11px] text-slate-400 leading-snug">{group.footerTip.text}</span>
                             <button
                               type="button"
+                              tabIndex={isOpen ? 0 : -1}
                               onClick={() => {
                                 setOpenMenu(null);
                                 setSearchOpen(true);
@@ -431,8 +450,7 @@ export function Navbar() {
                           </div>
                         )}
                       </div>
-                    </div>
-                  )}
+                  </div>
                 </div>
               );
             })}

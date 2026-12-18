@@ -54,23 +54,35 @@ export default function StarfireVenuePage() {
 
   const starfireJsonLd = {
     "@context": "https://schema.org",
-    "@type": "StadiumOrArena",
-    name: "Starfire Sports Complex",
-    url: "https://pnwsoccer.ai/venues/starfire",
-    sameAs: ["https://www.starfiresports.com/"],
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "14800 Starfire Way",
-      addressLocality: "Tukwila",
-      addressRegion: "WA",
-      postalCode: "98188",
-      addressCountry: "US",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 47.4694,
-      longitude: -122.2489,
-    },
+    "@graph": [
+      {
+        "@type": "StadiumOrArena",
+        name: "Starfire Sports Complex",
+        url: "https://pnwsoccer.ai/venues/starfire",
+        sameAs: ["https://www.starfiresports.com/"],
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "14800 Starfire Way",
+          addressLocality: "Tukwila",
+          addressRegion: "WA",
+          postalCode: "98188",
+          addressCountry: "US",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 47.4694,
+          longitude: -122.2489,
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "PNW Soccer", item: "https://pnwsoccer.ai/" },
+          { "@type": "ListItem", position: 2, name: "Venue Guides", item: "https://pnwsoccer.ai/venues" },
+          { "@type": "ListItem", position: 3, name: "Starfire Sports Complex", item: "https://pnwsoccer.ai/venues/starfire" },
+        ],
+      },
+    ],
   };
 
   return (
@@ -238,6 +250,7 @@ export default function StarfireVenuePage() {
                 <a
                   href={`/api/calendar/tournament/${t.slug}.ics`}
                   download={`${t.slug}.ics`}
+                  rel="nofollow"
                   className="inline-flex items-center gap-1 text-cyan-400 hover:underline font-semibold"
                 >
                   <CalendarPlus className="w-3.5 h-3.5" /> Add .ics

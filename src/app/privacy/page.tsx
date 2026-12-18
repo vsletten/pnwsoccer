@@ -1,10 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck, Lock, EyeOff, Trash2, ArrowLeft } from "lucide-react";
 
-export const metadata = {
-  title: "Privacy Policy — PNW Soccer",
+export const metadata: Metadata = {
+  title: "Privacy Policy",
   description:
     "Privacy policy for PNW Soccer (pnwsoccer.ai) — covering optional Google and Microsoft sign-in, youth privacy commitments, cookie-free analytics, and data deletion.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPolicyPage() {

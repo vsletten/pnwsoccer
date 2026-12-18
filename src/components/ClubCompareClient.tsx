@@ -577,6 +577,7 @@ export function ClubCompareClient({
                     <a
                       href={`/api/calendar/tryout/${club.clubSlug}`}
                       download={`${club.clubSlug}-tryouts.ics`}
+                      rel="nofollow"
                       className="inline-flex items-center gap-1 text-cyan-300 hover:underline font-semibold"
                     >
                       <CalendarPlus className="w-3 h-3" /> .ics Reminder

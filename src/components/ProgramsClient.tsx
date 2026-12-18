@@ -145,6 +145,7 @@ export function ProgramsClient({ events }: ProgramsClientProps) {
                   <a
                     href={`/api/calendar/program/${ev.slug}.ics`}
                     download={`${ev.slug}.ics`}
+                    rel="nofollow"
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:border-cyan-400/50 hover:text-cyan-300 font-semibold transition"
                   >
                     <CalendarPlus className="w-3.5 h-3.5" /> .ics

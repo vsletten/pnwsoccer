@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin, Calendar, Activity, Trophy, Compass, Scale, ClipboardCheck, Flame } from "lucide-react";
 import {
@@ -6,6 +7,7 @@ import {
   getFeaturedUpcomingMatches,
   getRecentWaResults,
 } from "@/lib/queries";
+import { getAllTournaments } from "@/lib/tournaments";
 import { lookupVenueGuide } from "@/lib/venues";
 import { ClubPicker } from "@/components/ClubPicker";
 import { ClubBadge } from "@/components/ClubBadge";
@@ -14,6 +16,10 @@ import { MatchShareButtons } from "@/components/MatchShareButtons";
 import { RolePlaybook } from "@/components/RolePlaybook";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 function formatShortDate(iso?: string | null): string {
   if (!iso) return "TBD";
@@ -38,18 +44,79 @@ export default function HomePage() {
   const waTeamsCount = waClubs.reduce((s, c) => s + c.team_count, 0);
   const totalMatches = leagues.reduce((s, l) => s + l.match_count, 0);
 
+  const today = new Date().toISOString().slice(0, 10);
+  const upcomingTournaments = getAllTournaments()
+    .filter((t) => t.end_date >= today && t.date_confidence === "confirmed")
+    .slice(0, 12);
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "PNW Soccer",
-    alternateName: "Pacific NW Youth Soccer Hub",
-    url: "https://pnwsoccer.ai",
-    description:
-      "Unified Pacific Northwest & Washington youth soccer schedules, PPM standings, club hubs, Starfire Sports guide, tournaments, and elite pathways across MLS NEXT, ECNL, RCL, and WPL.",
-    areaServed: {
-      "@type": "State",
-      name: "Washington",
-    },
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://pnwsoccer.ai/#organization",
+        name: "PNW Soccer",
+        url: "https://pnwsoccer.ai",
+        logo: "https://pnwsoccer.ai/icons/icon-512.png",
+        areaServed: {
+          "@type": "State",
+          name: "Washington",
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://pnwsoccer.ai/#website",
+        name: "PNW Soccer",
+        alternateName: "Pacific NW Youth Soccer Hub",
+        url: "https://pnwsoccer.ai",
+        publisher: { "@id": "https://pnwsoccer.ai/#organization" },
+        description:
+          "Unified Pacific Northwest & Washington youth soccer schedules, PPM standings, club hubs, Starfire Sports guide, tournaments, and elite pathways across MLS NEXT, ECNL, RCL, and WPL.",
+        areaServed: {
+          "@type": "State",
+          name: "Washington",
+        },
+      },
+      ...(upcomingTournaments.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              name: "Upcoming 2026–27 Pacific Northwest Youth Soccer Tournaments",
+              itemListElement: upcomingTournaments.map((t, idx) => ({
+                "@type": "ListItem",
+                position: idx + 1,
+                item: {
+                  "@type": "SportsEvent",
+                  name: t.name,
+                  sport: "Soccer",
+                  startDate: t.start_date,
+                  endDate: t.end_date,
+                  eventStatus: "https://schema.org/EventScheduled",
+                  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+                  url: `https://pnwsoccer.ai/tournaments#${t.slug}`,
+                  image: ["https://pnwsoccer.ai/opengraph-image"],
+                  description: t.summary,
+                  location: {
+                    "@type": "Place",
+                    name: t.venue_name,
+                    address: {
+                      "@type": "PostalAddress",
+                      addressLocality: t.city,
+                      addressRegion: t.state,
+                      addressCountry: "US",
+                    },
+                  },
+                  organizer: {
+                    "@type": "Organization",
+                    name: t.host_name,
+                    ...(t.website_url ? { url: t.website_url } : {}),
+                  },
+                },
+              })),
+            },
+          ]
+        : []),
+    ],
   };
 
   return (
